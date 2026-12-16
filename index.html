@@ -34,11 +34,48 @@
     };
   </script>
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background-color: #f6f8f7;
       color: #1e293b;
       -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Prevent iOS Safari zoom & native datetime-local overflow */
+    input, select, textarea {
+      font-size: 16px !important;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    input[type="datetime-local"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+    }
+
+    /* Prevent flex/grid children from forcing horizontal overflow */
+    .min-w-0-fix > * {
+      min-width: 0;
+    }
+
+    /* Responsive timer digits using clamp() */
+    .timer-digit {
+      font-size: clamp(1.35rem, 6.5vw, 3rem);
+      line-height: 1.1;
     }
 
     /* Breathing circle smooth transition */
@@ -71,41 +108,42 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-950">
+<body class="min-h-[100dvh] flex flex-col selection:bg-emerald-200 selection:text-emerald-950">
 
   <!-- Toast Notification Banner (Replaces alert) -->
-  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col items-center gap-2 w-[calc(100%-24px)] max-w-md"></div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 w-full">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 min-h-[3.75rem] py-2 flex items-center justify-between gap-2 min-w-0-fix">
       <!-- Brand Logo -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-sm">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-sm shrink-0">
           <!-- Leaf / Fresh Air SVG -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
             <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
           </svg>
         </div>
-        <div>
-          <span class="font-bold text-lg tracking-tight text-slate-800 block leading-none">Stop Rygning</span>
-          <span id="nav-subtitle" class="text-[11px] font-medium text-emerald-700 tracking-wide">Frihed &amp; Sundhed</span>
+        <div class="min-w-0">
+          <span class="font-bold text-base sm:text-lg tracking-tight text-slate-800 block leading-tight truncate">Stop Rygning</span>
+          <span id="nav-subtitle" class="text-[10px] sm:text-[11px] font-medium text-emerald-700 tracking-wide block truncate">Frihed &amp; Sundhed</span>
         </div>
       </div>
 
       <!-- Controls: Language Switcher & Settings -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <!-- Quick Language Toggle -->
         <button
           id="nav-lang-toggle"
           type="button"
           onclick="toggleLanguage()"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition active:scale-95 border border-slate-200/70"
+          class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition active:scale-95 border border-slate-200/70 shrink-0"
           aria-label="Switch Language"
         >
           <span id="nav-lang-flag" class="text-sm leading-none">🇩🇰</span>
-          <span id="nav-lang-label">Dansk</span>
+          <span id="nav-lang-code" class="sm:hidden">DA</span>
+          <span id="nav-lang-label" class="hidden sm:inline">Dansk</span>
         </button>
 
         <!-- Settings Trigger (Visible once profile exists) -->
@@ -113,9 +151,10 @@
           id="nav-settings-btn"
           type="button"
           onclick="openSettingsModal()"
-          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition active:scale-95 border border-emerald-200/70"
+          class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition active:scale-95 border border-emerald-200/70 shrink-0"
+          aria-label="Settings"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
             <circle cx="12" cy="12" r="3"/>
           </svg>
@@ -126,42 +165,42 @@
   </header>
 
   <!-- Main Content Container -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-8 min-w-0">
 
     <!-- ===================================================================== -->
     <!-- 1. ONBOARDING / SETUP VIEW (Shown when user has no saved profile yet) -->
     <!-- ===================================================================== -->
-    <section id="onboarding-view" class="hidden max-w-2xl mx-auto">
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-9">
+    <section id="onboarding-view" class="hidden max-w-2xl mx-auto w-full min-w-0">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-9 w-full min-w-0">
         <!-- Step Indicator -->
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center justify-between gap-2 mb-5 sm:mb-6">
           <span id="onb-step-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
             Trin 1 af 2
           </span>
-          <div class="flex gap-1.5">
-            <span id="step-dot-1" class="w-8 h-1.5 rounded-full bg-emerald-600 transition-all"></span>
-            <span id="step-dot-2" class="w-8 h-1.5 rounded-full bg-slate-200 transition-all"></span>
+          <div class="flex gap-1.5 shrink-0">
+            <span id="step-dot-1" class="w-7 sm:w-8 h-1.5 rounded-full bg-emerald-600 transition-all"></span>
+            <span id="step-dot-2" class="w-7 sm:w-8 h-1.5 rounded-full bg-slate-200 transition-all"></span>
           </div>
         </div>
 
         <!-- STEP 1: Choose Cigarettes vs PuffBars / E-Cigarettes -->
-        <div id="onboarding-step-1">
-          <h1 id="onb-title-1" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+        <div id="onboarding-step-1" class="min-w-0">
+          <h1 id="onb-title-1" class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2 break-words">
             Hvad vil du stoppe med?
           </h1>
-          <p id="onb-desc-1" class="text-slate-600 text-sm sm:text-base mb-7">
+          <p id="onb-desc-1" class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
             Vælg det produkt du ønsker at lægge på hylden. Vi tilpasser dine beregninger, sundhedsmål og råd derefter.
           </p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-6 sm:mb-8 min-w-0-fix">
             <!-- Option A: Cigarettes -->
             <button
               type="button"
               id="card-type-cigarettes"
               onclick="selectQuitType('cigarettes')"
-              class="group text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50/50 hover:bg-emerald-50/40 transition-all focus:outline-none relative"
+              class="group text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50/50 hover:bg-emerald-50/40 transition-all focus:outline-none relative min-w-0"
             >
-              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-105 transition-transform">
                 <!-- Cigarette SVG Icon -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 12H2v4h16"/>
@@ -171,7 +210,7 @@
                   <path d="M22 8c0-2.5-2-2.5-2-5"/>
                 </svg>
               </div>
-              <h3 id="type-cig-title" class="font-bold text-lg text-slate-900 mb-1">Cigaretter</h3>
+              <h3 id="type-cig-title" class="font-bold text-base sm:text-lg text-slate-900 mb-1 pr-7 break-words">Cigaretter</h3>
               <p id="type-cig-desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
                 Traditionelle cigaretter eller rulletobak. Følg antal sparede cigaretter og pakker.
               </p>
@@ -185,9 +224,9 @@
               type="button"
               id="card-type-puffbars"
               onclick="selectQuitType('puffbars')"
-              class="group text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50/50 hover:bg-emerald-50/40 transition-all focus:outline-none relative"
+              class="group text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50/50 hover:bg-emerald-50/40 transition-all focus:outline-none relative min-w-0"
             >
-              <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-105 transition-transform">
                 <!-- Vape / PuffBar SVG Icon -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="8" y="6" width="8" height="16" rx="2"/>
@@ -196,9 +235,9 @@
                   <circle cx="12" cy="18" r="1"/>
                 </svg>
               </div>
-              <h3 id="type-puff-title" class="font-bold text-lg text-slate-900 mb-1">Puff Bars / E-cigaretter</h3>
+              <h3 id="type-puff-title" class="font-bold text-base sm:text-lg text-slate-900 mb-1 pr-7 break-words">PuffBars / E-cigaretter</h3>
               <p id="type-puff-desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                Engangs-vapes, Puff Bars eller pods. Følg undgåede sug (puffs) og enheder.
+                Engangs-vapes, PuffBars eller pods. Følg undgåede sug (puffs) og enheder.
               </p>
               <div id="check-puffbars" class="hidden absolute top-4 right-4 w-6 h-6 rounded-full bg-emerald-600 text-white items-center justify-center">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -210,35 +249,35 @@
             type="button"
             onclick="goToStep2()"
             id="onb-next-btn"
-            class="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2"
+            class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2"
           >
             <span id="onb-next-text">Fortsæt</span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
         </div>
 
         <!-- STEP 2: Baseline Habits & Quit Date -->
-        <form id="onboarding-step-2" class="hidden space-y-5" onsubmit="handleOnboardingSubmit(event)">
+        <form id="onboarding-step-2" class="hidden space-y-4 sm:space-y-5 min-w-0" onsubmit="handleOnboardingSubmit(event)">
           <div>
-            <h2 id="onb-title-2" class="text-2xl font-extrabold text-slate-900 tracking-tight mb-1">
+            <h2 id="onb-title-2" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mb-1">
               Dine nuværende vaner
             </h2>
-            <p id="onb-desc-2" class="text-slate-600 text-sm">
+            <p id="onb-desc-2" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
               Indtast dine tal, så vi kan udregne dine besparelser og fremskridt helt præcist.
             </p>
           </div>
 
           <!-- Quit Date & Time -->
-          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
-            <div class="flex items-center justify-between mb-2">
-              <label for="onb-quit-date" id="lbl-quit-date" class="block text-sm font-semibold text-slate-800">
+          <div class="bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label for="onb-quit-date" id="lbl-quit-date" class="block text-sm font-semibold text-slate-800 min-w-0">
                 Hvornår stoppede du (eller starter du)?
               </label>
               <button
                 type="button"
                 onclick="setNowInput('onb-quit-date')"
                 id="btn-now-onb"
-                class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition"
+                class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition shrink-0"
               >
                 Lige nu
               </button>
@@ -247,18 +286,19 @@
               type="datetime-local"
               id="onb-quit-date"
               required
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+              class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
             />
           </div>
 
           <!-- Currency Selector -->
-          <div>
+          <div class="min-w-0">
             <label for="onb-currency" id="lbl-currency" class="block text-sm font-semibold text-slate-800 mb-1.5">
               Valuta
             </label>
             <select
               id="onb-currency"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+              onchange="updateOnboardingPreview()"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
             >
               <option value="DKK">DKK (kr.)</option>
               <option value="EUR">EUR (€)</option>
@@ -267,112 +307,160 @@
             </select>
           </div>
 
-          <!-- Cigarettes Specific Fields -->
-          <div id="onb-cig-fields" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="onb-cigs-per-day" id="lbl-cigs-per-day" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                  Cigaretter om dagen
-                </label>
-                <input
-                  type="number"
-                  id="onb-cigs-per-day"
-                  min="1"
-                  max="120"
-                  value="15"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
-                />
-              </div>
-              <div>
-                <label for="onb-pack-price" id="lbl-pack-price" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                  Pris pr. pakke
-                </label>
-                <input
-                  type="number"
-                  id="onb-pack-price"
-                  min="1"
-                  step="0.5"
-                  value="60"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
-                />
-              </div>
-            </div>
+          <!-- Shared Frequency Selector (Per Day / Per Week / Per Month) -->
+          <div class="bg-slate-50/90 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 space-y-3.5 min-w-0">
             <div>
-              <label for="onb-cigs-per-pack" id="lbl-cigs-per-pack" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                Cigaretter i en pakke
+              <label id="lbl-onb-frequency" class="block text-sm font-semibold text-slate-800 mb-2">
+                Hvor ofte forbruger du?
               </label>
-              <input
-                type="number"
-                id="onb-cigs-per-pack"
-                min="1"
-                max="100"
-                value="20"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
-              />
+              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-200/80" role="group">
+                <button
+                  type="button"
+                  id="onb-freq-day"
+                  onclick="setOnboardingFrequency('day')"
+                  class="py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-center truncate"
+                >
+                  Pr. dag
+                </button>
+                <button
+                  type="button"
+                  id="onb-freq-week"
+                  onclick="setOnboardingFrequency('week')"
+                  class="py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-center truncate"
+                >
+                  Pr. uge
+                </button>
+                <button
+                  type="button"
+                  id="onb-freq-month"
+                  onclick="setOnboardingFrequency('month')"
+                  class="py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-center truncate"
+                >
+                  Pr. måned
+                </button>
+              </div>
             </div>
-          </div>
 
-          <!-- PuffBars Specific Fields -->
-          <div id="onb-puff-fields" class="hidden space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="onb-puffs-per-week" id="lbl-puffs-per-week" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                  Puff Bars / pods pr. uge
-                </label>
-                <input
-                  type="number"
-                  id="onb-puffs-per-week"
-                  min="0.5"
-                  max="100"
-                  step="0.5"
-                  value="3"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
-                />
+            <!-- Cigarettes Specific Fields -->
+            <div id="onb-cig-fields" class="space-y-3.5 min-w-0">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-w-0-fix">
+                <div class="min-w-0">
+                  <label for="onb-cig-qty" id="lbl-onb-cig-qty" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                    Antal cigaretter (pr. dag)
+                  </label>
+                  <input
+                    type="number"
+                    id="onb-cig-qty"
+                    min="0.1"
+                    max="5000"
+                    step="any"
+                    value="15"
+                    oninput="updateOnboardingPreview()"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <label for="onb-pack-price" id="lbl-pack-price" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                    Pris pr. pakke
+                  </label>
+                  <input
+                    type="number"
+                    id="onb-pack-price"
+                    min="0.1"
+                    step="any"
+                    value="60"
+                    oninput="updateOnboardingPreview()"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                  />
+                </div>
               </div>
-              <div>
-                <label for="onb-puff-price" id="lbl-puff-price" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                  Pris pr. Puff Bar / pod
+              <div class="min-w-0">
+                <label for="onb-cigs-per-pack" id="lbl-cigs-per-pack" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Cigaretter i en pakke
                 </label>
                 <input
                   type="number"
-                  id="onb-puff-price"
+                  id="onb-cigs-per-pack"
                   min="1"
-                  step="0.5"
-                  value="75"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                  max="100"
+                  value="20"
+                  oninput="updateOnboardingPreview()"
+                  class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
                 />
               </div>
             </div>
-            <div>
-              <label for="onb-puffs-per-unit" id="lbl-puffs-per-unit" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                Anslået antal sug (puffs) pr. enhed
-              </label>
-              <input
-                type="number"
-                id="onb-puffs-per-unit"
-                min="50"
-                max="30000"
-                step="50"
-                value="600"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
-              />
+
+            <!-- PuffBars Specific Fields -->
+            <div id="onb-puff-fields" class="hidden space-y-3.5 min-w-0">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-w-0-fix">
+                <div class="min-w-0">
+                  <label for="onb-puff-qty" id="lbl-onb-puff-qty" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                    Antal PuffBars / pods (pr. uge)
+                  </label>
+                  <input
+                    type="number"
+                    id="onb-puff-qty"
+                    min="0.1"
+                    max="1000"
+                    step="any"
+                    value="3"
+                    oninput="updateOnboardingPreview()"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <label for="onb-puff-price" id="lbl-puff-price" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                    Pris pr. PuffBar / pod
+                  </label>
+                  <input
+                    type="number"
+                    id="onb-puff-price"
+                    min="0.1"
+                    step="any"
+                    value="75"
+                    oninput="updateOnboardingPreview()"
+                    class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                  />
+                </div>
+              </div>
+              <div class="min-w-0">
+                <label for="onb-puffs-per-unit" id="lbl-puffs-per-unit" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Anslået antal sug (puffs) pr. enhed
+                </label>
+                <input
+                  type="number"
+                  id="onb-puffs-per-unit"
+                  min="50"
+                  max="50000"
+                  step="50"
+                  value="600"
+                  oninput="updateOnboardingPreview()"
+                  class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+            </div>
+
+            <!-- Live Calculated Summary Banner -->
+            <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-200/80 text-xs text-emerald-900 flex flex-col gap-1">
+              <span id="onb-preview-rate" class="font-semibold">≈ 15,0 cigaretter om dagen</span>
+              <span id="onb-preview-cost" class="text-emerald-700 font-medium">≈ 45,00 kr. pr. dag • 1.370 kr. pr. måned</span>
             </div>
           </div>
 
           <!-- Navigation Buttons -->
-          <div class="flex items-center gap-3 pt-2">
+          <div class="flex items-center gap-2.5 sm:gap-3 pt-1">
             <button
               type="button"
               onclick="goToStep1()"
               id="onb-back-btn"
-              class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+              class="py-3.5 px-4 sm:px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition shrink-0"
             >
               Tilbage
             </button>
             <button
               type="submit"
               id="onb-start-btn"
-              class="flex-1 py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-sm transition active:scale-[0.99]"
+              class="flex-1 min-w-0 py-3.5 px-4 sm:px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-sm transition active:scale-[0.99] truncate"
             >
               Start min rejse
             </button>
@@ -384,24 +472,24 @@
     <!-- ===================================================================== -->
     <!-- 2. MAIN DASHBOARD VIEW (Shown once user profile is configured)        -->
     <!-- ===================================================================== -->
-    <section id="dashboard-view" class="hidden space-y-6 sm:space-y-8">
+    <section id="dashboard-view" class="hidden space-y-5 sm:space-y-8 w-full min-w-0">
 
       <!-- Top Banner: Quit Type Badge & Craving SOS Trigger -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm">
-        <div class="flex items-center gap-3.5">
-          <div id="dash-mode-icon" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm min-w-0">
+        <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+          <div id="dash-mode-icon" class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
             <!-- Dynamically updated icon -->
           </div>
-          <div>
+          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <span id="dash-mode-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              <span id="dash-mode-badge" class="text-[11px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
                 Røgfri
               </span>
-              <span id="dash-since-text" class="text-xs text-slate-500 font-medium">
+              <span id="dash-since-text" class="text-xs text-slate-500 font-medium truncate">
                 Siden ...
               </span>
             </div>
-            <h1 id="dash-greeting" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+            <h1 id="dash-greeting" class="text-base sm:text-xl font-bold text-slate-900 mt-0.5 leading-snug break-words">
               Hvert minut tæller. Bliv ved!
             </h1>
           </div>
@@ -411,9 +499,9 @@
         <button
           type="button"
           onclick="openSosModal()"
-          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition transform hover:-translate-y-0.5 active:scale-95"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition transform hover:-translate-y-0.5 active:scale-95 shrink-0"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 animate-pulse shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
           </svg>
           <span id="btn-sos-label">Trang-hjælp (SOS)</span>
@@ -421,104 +509,104 @@
       </div>
 
       <!-- Hero Live Timer Card -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-800 to-sage-900 text-white p-6 sm:p-8 shadow-lg">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-800 to-sage-900 text-white p-4 sm:p-8 shadow-lg w-full min-w-0">
         <!-- Decorative subtle background circles -->
         <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
         <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-teal-400/15 blur-2xl pointer-events-none"></div>
 
-        <div class="relative z-10">
-          <div class="flex items-center justify-between mb-5">
-            <span id="timer-heading" class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-emerald-200">
+        <div class="relative z-10 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-4 sm:mb-5">
+            <span id="timer-heading" class="text-xs sm:text-sm font-semibold uppercase tracking-wider sm:tracking-widest text-emerald-200 truncate">
               Tid uden nikotin
             </span>
-            <span id="timer-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 backdrop-blur-sm">
+            <span id="timer-status-pill" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 backdrop-blur-sm shrink-0">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
               <span id="timer-live-word">Live</span>
             </span>
           </div>
 
           <!-- 4-Column Counter Grid -->
-          <div class="grid grid-cols-4 gap-2.5 sm:gap-4 text-center">
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/10">
-              <div id="time-days" class="text-2xl sm:text-5xl font-extrabold tracking-tight tabular-nums">0</div>
-              <div id="lbl-days" class="text-[11px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wider mt-1">Dage</div>
+          <div class="grid grid-cols-4 gap-1.5 sm:gap-4 text-center min-w-0-fix">
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl py-3 px-1 sm:p-5 border border-white/10 min-w-0">
+              <div id="time-days" class="timer-digit font-extrabold tracking-tight tabular-nums truncate">0</div>
+              <div id="lbl-days" class="text-[10px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wide mt-1 truncate">Dage</div>
             </div>
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/10">
-              <div id="time-hours" class="text-2xl sm:text-5xl font-extrabold tracking-tight tabular-nums">00</div>
-              <div id="lbl-hours" class="text-[11px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wider mt-1">Timer</div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl py-3 px-1 sm:p-5 border border-white/10 min-w-0">
+              <div id="time-hours" class="timer-digit font-extrabold tracking-tight tabular-nums truncate">00</div>
+              <div id="lbl-hours" class="text-[10px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wide mt-1 truncate">Timer</div>
             </div>
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/10">
-              <div id="time-minutes" class="text-2xl sm:text-5xl font-extrabold tracking-tight tabular-nums">00</div>
-              <div id="lbl-minutes" class="text-[11px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wider mt-1">Minutter</div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl py-3 px-1 sm:p-5 border border-white/10 min-w-0">
+              <div id="time-minutes" class="timer-digit font-extrabold tracking-tight tabular-nums truncate">00</div>
+              <div id="lbl-minutes" class="text-[10px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wide mt-1 truncate">Minutter</div>
             </div>
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/10">
-              <div id="time-seconds" class="text-2xl sm:text-5xl font-extrabold tracking-tight tabular-nums text-emerald-300">00</div>
-              <div id="lbl-seconds" class="text-[11px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wider mt-1">Sekunder</div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl py-3 px-1 sm:p-5 border border-white/10 min-w-0">
+              <div id="time-seconds" class="timer-digit font-extrabold tracking-tight tabular-nums text-emerald-300 truncate">00</div>
+              <div id="lbl-seconds" class="text-[10px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wide mt-1 truncate">Sekunder</div>
             </div>
           </div>
 
           <!-- Encouraging Milestone Preview Bar -->
-          <div class="mt-6 pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-emerald-100">
-            <span id="next-milestone-label" class="font-medium">Næste sundhedsmilepæl: ...</span>
-            <span id="next-milestone-pct" class="font-bold text-emerald-300">0%</span>
+          <div class="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-white/15 flex items-center justify-between gap-2 text-xs sm:text-sm text-emerald-100 min-w-0">
+            <span id="next-milestone-label" class="font-medium leading-snug break-words min-w-0">Næste sundhedsmilepæl: ...</span>
+            <span id="next-milestone-pct" class="font-bold text-emerald-300 shrink-0">0%</span>
           </div>
         </div>
       </div>
 
       <!-- Key Progress Metric Cards (3 Columns) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5 min-w-0-fix">
         <!-- Card 1: Money Saved -->
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span id="stat-money-title" class="text-sm font-semibold text-slate-500">Penge sparet</span>
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="stat-money-title" class="text-sm font-semibold text-slate-500 truncate">Penge sparet</span>
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>
               </svg>
             </div>
           </div>
-          <div>
-            <div id="stat-money-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight">0,00 kr.</div>
-            <p id="stat-money-sub" class="text-xs text-slate-500 mt-1">~0 kr. sparet pr. måned</p>
+          <div class="min-w-0">
+            <div id="stat-money-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight break-words">0,00 kr.</div>
+            <p id="stat-money-sub" class="text-xs text-slate-500 mt-1 break-words">~0 kr. sparet pr. måned</p>
           </div>
         </div>
 
         <!-- Card 2: Units Avoided (Cigarettes OR PuffBars & Puffs) -->
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span id="stat-avoided-title" class="text-sm font-semibold text-slate-500">Cigaretter undgået</span>
-            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+        <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="stat-avoided-title" class="text-sm font-semibold text-slate-500 truncate">Cigaretter undgået</span>
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/>
               </svg>
             </div>
           </div>
-          <div>
-            <div id="stat-avoided-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight">0</div>
-            <p id="stat-avoided-sub" class="text-xs text-slate-500 mt-1">0 pakker undgået</p>
+          <div class="min-w-0">
+            <div id="stat-avoided-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight break-words">0</div>
+            <p id="stat-avoided-sub" class="text-xs text-slate-500 mt-1 break-words">0 pakker undgået</p>
           </div>
         </div>
 
         <!-- Card 3: Cravings Resisted -->
-        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-3">
-            <span id="stat-cravings-title" class="text-sm font-semibold text-slate-500">Trang modstået</span>
-            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="stat-cravings-title" class="text-sm font-semibold text-slate-500 truncate">Trang modstået</span>
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
               </svg>
             </div>
           </div>
-          <div class="flex items-end justify-between gap-2">
-            <div>
+          <div class="flex items-end justify-between gap-2 min-w-0">
+            <div class="min-w-0">
               <div id="stat-cravings-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight">0</div>
-              <p id="stat-cravings-sub" class="text-xs text-slate-500 mt-1">Overvundne øjeblikke</p>
+              <p id="stat-cravings-sub" class="text-xs text-slate-500 mt-1 truncate">Overvundne øjeblikke</p>
             </div>
             <button
               type="button"
               onclick="incrementCravings()"
               id="btn-quick-craving"
-              class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition active:scale-95"
+              class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition active:scale-95 shrink-0"
             >
               +1 Modstået
             </button>
@@ -527,40 +615,40 @@
       </div>
 
       <!-- Two-Column Layout: Health Recovery Timeline & Achievements -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 min-w-0-fix">
 
         <!-- Health Recovery Timeline (7 cols) -->
-        <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
-          <div class="flex items-center justify-between mb-5">
-            <div>
-              <h2 id="health-section-title" class="text-lg sm:text-xl font-bold text-slate-900">Din krops genopbygning</h2>
+        <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-7 border border-slate-200/80 shadow-sm min-w-0">
+          <div class="flex items-center justify-between gap-3 mb-4 sm:mb-5">
+            <div class="min-w-0">
+              <h2 id="health-section-title" class="text-base sm:text-xl font-bold text-slate-900">Din krops genopbygning</h2>
               <p id="health-section-sub" class="text-xs sm:text-sm text-slate-500">Følg hvordan din krop heler time for time</p>
             </div>
-            <span class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
               </svg>
             </span>
           </div>
 
-          <div id="health-milestones-list" class="space-y-4">
+          <div id="health-milestones-list" class="space-y-3.5 sm:space-y-4">
             <!-- Populated dynamically via JS -->
           </div>
         </div>
 
         <!-- Achievements / Badges Grid (5 cols) -->
-        <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col">
-          <div class="flex items-center justify-between mb-5">
-            <div>
-              <h2 id="badges-section-title" class="text-lg sm:text-xl font-bold text-slate-900">Milepæle &amp; Trofæer</h2>
+        <div class="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-4 sm:mb-5">
+            <div class="min-w-0">
+              <h2 id="badges-section-title" class="text-base sm:text-xl font-bold text-slate-900">Milepæle &amp; Trofæer</h2>
               <p id="badges-section-sub" class="text-xs sm:text-sm text-slate-500">Lås op for mærker på din rejse</p>
             </div>
-            <span id="badges-count-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+            <span id="badges-count-pill" class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0">
               0 / 8
             </span>
           </div>
 
-          <div id="badges-grid" class="grid grid-cols-2 gap-3 flex-1">
+          <div id="badges-grid" class="grid grid-cols-2 gap-2.5 sm:gap-3 flex-1 min-w-0-fix">
             <!-- Populated dynamically via JS -->
           </div>
         </div>
@@ -570,33 +658,33 @@
   </main>
 
   <!-- Footer -->
-  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
     <p id="footer-text">Stop Rygning — Gemmes lokalt på din enhed. Gratis &amp; privat.</p>
   </footer>
 
   <!-- ======================================================================= -->
   <!-- MODAL 1: FIRST-TIME DEVICE LANGUAGE SELECTION                           -->
   <!-- ======================================================================= -->
-  <div id="language-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center">
-      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center mx-auto mb-5 shadow-md">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <div id="language-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-8 shadow-2xl border border-slate-100 text-center m-auto max-h-[calc(100dvh-24px)] overflow-y-auto">
+      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center mx-auto mb-4 sm:mb-5 shadow-md">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
         </svg>
       </div>
-      <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Velkommen / Welcome</h2>
-      <p class="text-sm text-slate-500 mb-6">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-1">Velkommen / Welcome</h2>
+      <p class="text-xs sm:text-sm text-slate-500 mb-5 sm:mb-6 leading-relaxed">
         Vælg dit foretrukne sprog på denne enhed.<br/>
         Choose your preferred language on this device.
       </p>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button
           type="button"
           onclick="chooseInitialLanguage('da')"
           class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition active:scale-95 group"
         >
-          <span class="text-3xl mb-1.5">🇩🇰</span>
+          <span class="text-3xl mb-1">🇩🇰</span>
           <span class="font-bold text-slate-900 group-hover:text-emerald-800">Dansk</span>
           <span class="text-xs text-slate-400">Fortsæt på dansk</span>
         </button>
@@ -606,7 +694,7 @@
           onclick="chooseInitialLanguage('en')"
           class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition active:scale-95 group"
         >
-          <span class="text-3xl mb-1.5">🇬🇧</span>
+          <span class="text-3xl mb-1">🇬🇧</span>
           <span class="font-bold text-slate-900 group-hover:text-emerald-800">English</span>
           <span class="text-xs text-slate-400">Continue in English</span>
         </button>
@@ -617,44 +705,44 @@
   <!-- ======================================================================= -->
   <!-- MODAL 2: CRAVING SOS & 4-7-8 GUIDED BREATHING                           -->
   <!-- ======================================================================= -->
-  <div id="sos-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-auto">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+  <div id="sos-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-slate-100 m-auto max-h-[calc(100dvh-24px)] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-3.5 sm:mb-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             </svg>
           </span>
-          <h3 id="sos-title" class="text-xl font-extrabold text-slate-900">Trang-hjælp (SOS)</h3>
+          <h3 id="sos-title" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">Trang-hjælp (SOS)</h3>
         </div>
         <button
           type="button"
           onclick="closeSosModal()"
-          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition shrink-0"
           aria-label="Close"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <p id="sos-intro" class="text-sm text-slate-600 mb-5">
+      <p id="sos-intro" class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
         En trang varer typisk kun 3–5 minutter. Træk vejret dybt med 4-7-8 øvelsen herunder, indtil bølgen lægger sig.
       </p>
 
       <!-- 4-7-8 Guided Breathing Visualizer -->
-      <div class="bg-gradient-to-b from-emerald-50/80 to-teal-50/60 rounded-2xl p-6 border border-emerald-200/70 flex flex-col items-center justify-center mb-5">
-        <div class="relative w-40 h-40 flex items-center justify-center mb-4">
+      <div class="bg-gradient-to-b from-emerald-50/80 to-teal-50/60 rounded-2xl p-4 sm:p-6 border border-emerald-200/70 flex flex-col items-center justify-center mb-4">
+        <div class="relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center mb-3.5">
           <!-- Outer soft ring -->
           <div class="absolute inset-0 rounded-full border-2 border-dashed border-emerald-300/70"></div>
           <!-- Animated Breathing Circle -->
           <div
             id="breath-circle"
-            class="w-24 h-24 rounded-full bg-emerald-500/85 shadow-lg shadow-emerald-500/30 flex flex-col items-center justify-center text-white text-center p-2"
+            class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-emerald-500/85 shadow-lg shadow-emerald-500/30 flex flex-col items-center justify-center text-white text-center p-2"
             style="transform: scale(1);"
           >
-            <span id="breath-phase-text" class="text-xs font-bold uppercase tracking-wider">Klar</span>
-            <span id="breath-timer-num" class="text-xl font-extrabold tabular-nums mt-0.5">4-7-8</span>
+            <span id="breath-phase-text" class="text-[11px] sm:text-xs font-bold uppercase tracking-wider">Klar</span>
+            <span id="breath-timer-num" class="text-lg sm:text-xl font-extrabold tabular-nums mt-0.5">4-7-8</span>
           </div>
         </div>
 
@@ -662,72 +750,70 @@
           type="button"
           id="btn-toggle-breathing"
           onclick="toggleBreathingExercise()"
-          class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm"
+          class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm"
         >
           Start vejrtrækningsøvelse
         </button>
       </div>
 
       <!-- Tailored Actionable Tip -->
-      <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 mb-6">
-        <div class="flex items-center justify-between mb-1.5">
+      <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3.5 sm:p-4 mb-5">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
           <span id="sos-tip-badge" class="text-xs font-bold uppercase tracking-wider text-amber-800">Hurtigt råd</span>
           <button
             type="button"
             onclick="cycleSosTip()"
             id="btn-next-tip"
-            class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline"
+            class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline shrink-0"
           >
             Nyt råd →
           </button>
         </div>
-        <p id="sos-tip-text" class="text-sm text-slate-800 font-medium leading-relaxed">
+        <p id="sos-tip-text" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
           Drik et stort glas koldt vand langsomt gennem et sugerør for at erstatte hånd-til-mund vanen.
         </p>
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex flex-col sm:flex-row gap-3">
-        <button
-          type="button"
-          onclick="beatCravingAndClose()"
-          id="btn-beat-craving"
-          class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          <span id="btn-beat-craving-text">Jeg modstod trangen!</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onclick="beatCravingAndClose()"
+        id="btn-beat-craving"
+        class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <span id="btn-beat-craving-text">Jeg modstod trangen!</span>
+      </button>
     </div>
   </div>
 
   <!-- ======================================================================= -->
   <!-- MODAL 3: SETTINGS & PROFILE EDITOR                                      -->
   <!-- ======================================================================= -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-auto">
-      <div class="flex items-center justify-between mb-5">
-        <h3 id="set-title" class="text-xl font-extrabold text-slate-900">Indstillinger</h3>
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-slate-100 m-auto max-h-[calc(100dvh-24px)] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-4 sm:mb-5">
+        <h3 id="set-title" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">Indstillinger</h3>
         <button
           type="button"
           onclick="closeSettingsModal()"
-          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition shrink-0"
           aria-label="Close"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
-      <form id="settings-form" onsubmit="handleSettingsSave(event)" class="space-y-4">
+      <form id="settings-form" onsubmit="handleSettingsSave(event)" class="space-y-4 min-w-0">
         <!-- Switch Quit Type -->
         <div>
           <label id="set-lbl-type" class="block text-sm font-semibold text-slate-800 mb-1.5">Produkt</label>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 gap-2">
             <button
               type="button"
               id="set-type-cigarettes"
               onclick="setSettingsQuitType('cigarettes')"
-              class="py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition"
+              class="py-2.5 px-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition truncate"
             >
               Cigaretter
             </button>
@@ -735,22 +821,22 @@
               type="button"
               id="set-type-puffbars"
               onclick="setSettingsQuitType('puffbars')"
-              class="py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition"
+              class="py-2.5 px-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition truncate"
             >
-              Puff Bars / E-cig
+              PuffBars / E-cig
             </button>
           </div>
         </div>
 
         <!-- Quit Date -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <label for="set-quit-date" id="set-lbl-date" class="block text-sm font-semibold text-slate-800">Stopdato &amp; tidspunkt</label>
             <button
               type="button"
               onclick="setNowInput('set-quit-date')"
               id="btn-now-set"
-              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition"
+              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition shrink-0"
             >
               Lige nu
             </button>
@@ -759,16 +845,17 @@
             type="datetime-local"
             id="set-quit-date"
             required
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+            class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
           />
         </div>
 
         <!-- Currency -->
-        <div>
+        <div class="min-w-0">
           <label for="set-currency" id="set-lbl-currency" class="block text-sm font-semibold text-slate-800 mb-1.5">Valuta</label>
           <select
             id="set-currency"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+            onchange="updateSettingsPreview()"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
           >
             <option value="DKK">DKK (kr.)</option>
             <option value="EUR">EUR (€)</option>
@@ -777,47 +864,86 @@
           </select>
         </div>
 
-        <!-- Cigarettes Settings Fields -->
-        <div id="set-cig-fields" class="space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="set-cigs-per-day" id="set-lbl-cigs-day" class="block text-xs font-semibold text-slate-700 mb-1">Cigaretter / dag</label>
-              <input type="number" id="set-cigs-per-day" min="1" max="120" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
-            </div>
-            <div>
-              <label for="set-pack-price" id="set-lbl-pack-price" class="block text-xs font-semibold text-slate-700 mb-1">Pris pr. pakke</label>
-              <input type="number" id="set-pack-price" min="1" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
+        <!-- Shared Frequency Selector (Per Day / Per Week / Per Month) -->
+        <div class="bg-slate-50/90 p-3.5 rounded-2xl border border-slate-200/80 space-y-3 min-w-0">
+          <div>
+            <label id="set-lbl-frequency" class="block text-xs font-semibold text-slate-700 mb-1.5">Forbrugsperiode</label>
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-200/80" role="group">
+              <button
+                type="button"
+                id="set-freq-day"
+                onclick="setSettingsFrequency('day')"
+                class="py-1.5 px-1.5 rounded-lg text-xs font-bold transition text-center truncate"
+              >
+                Pr. dag
+              </button>
+              <button
+                type="button"
+                id="set-freq-week"
+                onclick="setSettingsFrequency('week')"
+                class="py-1.5 px-1.5 rounded-lg text-xs font-bold transition text-center truncate"
+              >
+                Pr. uge
+              </button>
+              <button
+                type="button"
+                id="set-freq-month"
+                onclick="setSettingsFrequency('month')"
+                class="py-1.5 px-1.5 rounded-lg text-xs font-bold transition text-center truncate"
+              >
+                Pr. måned
+              </button>
             </div>
           </div>
-          <div>
-            <label for="set-cigs-per-pack" id="set-lbl-cigs-pack" class="block text-xs font-semibold text-slate-700 mb-1">Cigaretter pr. pakke</label>
-            <input type="number" id="set-cigs-per-pack" min="1" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
+
+          <!-- Cigarettes Settings Fields -->
+          <div id="set-cig-fields" class="space-y-3 min-w-0">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0-fix">
+              <div class="min-w-0">
+                <label for="set-cig-qty" id="set-lbl-cig-qty" class="block text-xs font-semibold text-slate-700 mb-1">Cigaretter (pr. dag)</label>
+                <input type="number" id="set-cig-qty" min="0.1" max="5000" step="any" oninput="updateSettingsPreview()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
+              </div>
+              <div class="min-w-0">
+                <label for="set-pack-price" id="set-lbl-pack-price" class="block text-xs font-semibold text-slate-700 mb-1">Pris pr. pakke</label>
+                <input type="number" id="set-pack-price" min="0.1" step="any" oninput="updateSettingsPreview()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label for="set-cigs-per-pack" id="set-lbl-cigs-pack" class="block text-xs font-semibold text-slate-700 mb-1">Cigaretter pr. pakke</label>
+              <input type="number" id="set-cigs-per-pack" min="1" max="100" oninput="updateSettingsPreview()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
+            </div>
+          </div>
+
+          <!-- PuffBars Settings Fields -->
+          <div id="set-puff-fields" class="hidden space-y-3 min-w-0">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0-fix">
+              <div class="min-w-0">
+                <label for="set-puff-qty" id="set-lbl-puff-qty" class="block text-xs font-semibold text-slate-700 mb-1">PuffBars (pr. uge)</label>
+                <input type="number" id="set-puff-qty" min="0.1" max="1000" step="any" oninput="updateSettingsPreview()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
+              </div>
+              <div class="min-w-0">
+                <label for="set-puff-price" id="set-lbl-puff-price" class="block text-xs font-semibold text-slate-700 mb-1">Pris pr. PuffBar</label>
+                <input type="number" id="set-puff-price" min="0.1" step="any" oninput="updateSettingsPreview()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label for="set-puffs-per-unit" id="set-lbl-puffs-unit" class="block text-xs font-semibold text-slate-700 mb-1">Sug (puffs) pr. enhed</label>
+              <input type="number" id="set-puffs-per-unit" min="50" max="50000" step="50" oninput="updateSettingsPreview()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium" />
+            </div>
+          </div>
+
+          <!-- Live Calculated Summary Banner -->
+          <div class="p-2.5 rounded-xl bg-emerald-50/90 border border-emerald-200/80 text-xs text-emerald-900 flex flex-col gap-0.5">
+            <span id="set-preview-rate" class="font-semibold">≈ 15,0 cigaretter om dagen</span>
+            <span id="set-preview-cost" class="text-emerald-700 font-medium">≈ 45,00 kr. pr. dag • 1.370 kr. pr. måned</span>
           </div>
         </div>
 
-        <!-- PuffBars Settings Fields -->
-        <div id="set-puff-fields" class="hidden space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="set-puffs-per-week" id="set-lbl-puffs-week" class="block text-xs font-semibold text-slate-700 mb-1">Puff Bars / uge</label>
-              <input type="number" id="set-puffs-per-week" min="0.5" max="100" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
-            </div>
-            <div>
-              <label for="set-puff-price" id="set-lbl-puff-price" class="block text-xs font-semibold text-slate-700 mb-1">Pris pr. Puff Bar</label>
-              <input type="number" id="set-puff-price" min="1" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
-            </div>
-          </div>
-          <div>
-            <label for="set-puffs-per-unit" id="set-lbl-puffs-unit" class="block text-xs font-semibold text-slate-700 mb-1">Sug (puffs) pr. enhed</label>
-            <input type="number" id="set-puffs-per-unit" min="50" max="30000" step="50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
-          </div>
-        </div>
-
-        <div class="pt-2 flex flex-col gap-2.5">
+        <div class="pt-1 flex flex-col gap-2">
           <button
             type="submit"
             id="set-save-btn"
-            class="w-full py-3 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
+            class="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
           >
             Gem ændringer
           </button>
@@ -847,7 +973,9 @@
     // Application State
     let currentLang = 'da';
     let selectedOnboardingType = 'cigarettes';
+    let onboardingFrequency = 'day'; // 'day' | 'week' | 'month'
     let settingsSelectedType = 'cigarettes';
+    let settingsFrequency = 'day'; // 'day' | 'week' | 'month'
     let userProfile = null;
     let dashboardInterval = null;
     let resetConfirmPending = false;
@@ -863,6 +991,7 @@
       da: {
         navSubtitle: 'Frihed & Sundhed',
         langLabel: 'Dansk',
+        langCode: 'DA',
         langFlag: '🇩🇰',
         settingsText: 'Indstillinger',
         stepBadge1: 'Trin 1 af 2',
@@ -871,24 +1000,37 @@
         onbDesc1: 'Vælg det produkt du ønsker at lægge på hylden. Vi tilpasser dine beregninger, sundhedsmål og råd derefter.',
         typeCigTitle: 'Cigaretter',
         typeCigDesc: 'Traditionelle cigaretter eller rulletobak. Følg antal sparede cigaretter og pakker.',
-        typePuffTitle: 'Puff Bars / E-cigaretter',
-        typePuffDesc: 'Engangs-vapes, Puff Bars eller pods. Følg undgåede sug (puffs) og enheder.',
+        typePuffTitle: 'PuffBars / E-cigaretter',
+        typePuffDesc: 'Engangs-vapes, PuffBars eller pods. Følg undgåede sug (puffs) og enheder.',
         onbNextText: 'Fortsæt',
         onbTitle2: 'Dine nuværende vaner',
         onbDesc2: 'Indtast dine tal, så vi kan udregne dine besparelser og fremskridt helt præcist.',
         lblQuitDate: 'Hvornår stoppede du (eller starter du)?',
         btnNow: 'Lige nu',
         lblCurrency: 'Valuta',
-        lblCigsPerDay: 'Cigaretter om dagen',
+        lblFrequency: 'Hvor ofte forbruger du?',
+        setLblFrequency: 'Forbrugsperiode',
+        freqDay: 'Pr. dag',
+        freqWeek: 'Pr. uge',
+        freqMonth: 'Pr. måned',
+        freqUnitDay: 'pr. dag',
+        freqUnitWeek: 'pr. uge',
+        freqUnitMonth: 'pr. måned',
+        lblCigQty: (freqLabel) => `Antal cigaretter (${freqLabel})`,
+        setLblCigQty: (freqLabel) => `Cigaretter (${freqLabel})`,
         lblPackPrice: 'Pris pr. pakke',
         lblCigsPerPack: 'Cigaretter i en pakke',
-        lblPuffsPerWeek: 'Puff Bars / pods pr. uge',
-        lblPuffPrice: 'Pris pr. Puff Bar / pod',
+        lblPuffQty: (freqLabel) => `Antal PuffBars / pods (${freqLabel})`,
+        setLblPuffQty: (freqLabel) => `PuffBars / pods (${freqLabel})`,
+        lblPuffPrice: 'Pris pr. PuffBar / pod',
         lblPuffsPerUnit: 'Anslået antal sug (puffs) pr. enhed',
+        previewCigRate: (daily) => `≈ ${daily} cigaretter om dagen`,
+        previewPuffRate: (dailyUnits, dailyPuffs) => `≈ ${dailyUnits} PuffBars/dag (${dailyPuffs} sug/dag)`,
+        previewCost: (dailyCost, monthlyCost) => `≈ ${dailyCost} pr. dag • ${monthlyCost} pr. måned`,
         onbBackBtn: 'Tilbage',
         onbStartBtn: 'Start min rejse',
         modeBadgeCig: 'Røgfri • Cigaretter',
-        modeBadgePuff: 'Vape-fri • Puff Bars',
+        modeBadgePuff: 'Vape-fri • PuffBars',
         sincePrefix: 'Siden',
         greetingDefault: 'Hvert minut tæller. Du gør det fantastisk!',
         greetingFuture: 'Din rejse starter snart. Gør dig klar!',
@@ -907,7 +1049,7 @@
         statAvoidedTitleCig: 'Cigaretter undgået',
         statAvoidedSubCig: (packs) => `${packs} pakker undgået`,
         statAvoidedTitlePuff: 'Sug (puffs) undgået',
-        statAvoidedSubPuff: (units) => `${units} Puff Bars / pods undgået`,
+        statAvoidedSubPuff: (units) => `${units} PuffBars / pods undgået`,
         statCravingsTitle: 'Trang modstået',
         statCravingsSub: 'Overvundne øjeblikke',
         btnQuickCraving: '+1 Modstået',
@@ -933,14 +1075,12 @@
         setTitle: 'Indstillinger',
         setLblType: 'Produkt',
         setTypeCig: 'Cigaretter',
-        setTypePuff: 'Puff Bars / E-cig',
+        setTypePuff: 'PuffBars / E-cig',
         setLblDate: 'Stopdato & tidspunkt',
         setLblCurrency: 'Valuta',
-        setLblCigsDay: 'Cigaretter / dag',
         setLblPackPrice: 'Pris pr. pakke',
         setLblCigsPack: 'Cigaretter pr. pakke',
-        setLblPuffsWeek: 'Puff Bars / uge',
-        setLblPuffPrice: 'Pris pr. Puff Bar',
+        setLblPuffPrice: 'Pris pr. PuffBar',
         setLblPuffsUnit: 'Sug (puffs) pr. enhed',
         setSaveBtn: 'Gem ændringer',
         setResetBtn: 'Nulstil alle data',
@@ -1016,14 +1156,15 @@
         tipsPuffbars: [
           'Drik koldt vand gennem et sugerør — det efterligner sugebevægelsen helt uden damp og nikotin.',
           'Læg dine hænder om en varm kop te eller en stressbold for at bryde hånd-til-mund refleksen.',
-          'Tag sukkerfrit tyggegummi med stærk mynte eller frugt for at erstatte smagen fra en Puff Bar.',
-          'Husk at Puff Bars ofte giver hurtige nikotintoppe — efter 72 timer falder den fysiske trang markant.',
+          'Tag sukkerfrit tyggegummi med stærk mynte eller frugt for at erstatte smagen fra en PuffBar.',
+          'Husk at PuffBars ofte giver hurtige nikotintoppe — efter 72 timer falder den fysiske trang markant.',
           'Lav 10 dybe vejrtrækninger eller stræk kroppen i 2 minutter for at give hjernen et naturligt dopamin-boost.'
         ]
       },
       en: {
         navSubtitle: 'Smoke & Vape Free',
         langLabel: 'English',
+        langCode: 'EN',
         langFlag: '🇬🇧',
         settingsText: 'Settings',
         stepBadge1: 'Step 1 of 2',
@@ -1040,12 +1181,25 @@
         lblQuitDate: 'When did you quit (or start)?',
         btnNow: 'Right now',
         lblCurrency: 'Currency',
-        lblCigsPerDay: 'Cigarettes per day',
+        lblFrequency: 'How often do you consume?',
+        setLblFrequency: 'Consumption frequency',
+        freqDay: 'Per day',
+        freqWeek: 'Per week',
+        freqMonth: 'Per month',
+        freqUnitDay: 'per day',
+        freqUnitWeek: 'per week',
+        freqUnitMonth: 'per month',
+        lblCigQty: (freqLabel) => `Number of cigarettes (${freqLabel})`,
+        setLblCigQty: (freqLabel) => `Cigarettes (${freqLabel})`,
         lblPackPrice: 'Price per pack',
         lblCigsPerPack: 'Cigarettes per pack',
-        lblPuffsPerWeek: 'PuffBars / pods per week',
+        lblPuffQty: (freqLabel) => `Number of PuffBars / pods (${freqLabel})`,
+        setLblPuffQty: (freqLabel) => `PuffBars / pods (${freqLabel})`,
         lblPuffPrice: 'Price per PuffBar / pod',
         lblPuffsPerUnit: 'Estimated puffs per device',
+        previewCigRate: (daily) => `≈ ${daily} cigarettes per day`,
+        previewPuffRate: (dailyUnits, dailyPuffs) => `≈ ${dailyUnits} PuffBars/day (${dailyPuffs} puffs/day)`,
+        previewCost: (dailyCost, monthlyCost) => `≈ ${dailyCost} per day • ${monthlyCost} per month`,
         onbBackBtn: 'Back',
         onbStartBtn: 'Start my journey',
         modeBadgeCig: 'Smoke-Free • Cigarettes',
@@ -1097,10 +1251,8 @@
         setTypePuff: 'PuffBars / E-Cig',
         setLblDate: 'Quit date & time',
         setLblCurrency: 'Currency',
-        setLblCigsDay: 'Cigarettes / day',
         setLblPackPrice: 'Price per pack',
         setLblCigsPack: 'Cigarettes per pack',
-        setLblPuffsWeek: 'PuffBars / week',
         setLblPuffPrice: 'Price per PuffBar',
         setLblPuffsUnit: 'Puffs per device',
         setSaveBtn: 'Save changes',
@@ -1185,6 +1337,40 @@
     };
 
     // =========================================================================
+    // FREQUENCY CONVERSION HELPERS
+    // =========================================================================
+    function getDailyMultiplier(freq) {
+      if (freq === 'week') return 1 / 7;
+      if (freq === 'month') return 12 / 365.25;
+      return 1; // 'day'
+    }
+
+    function getFreqUnitLabel(freq) {
+      const t = i18n[currentLang];
+      if (freq === 'week') return t.freqUnitWeek;
+      if (freq === 'month') return t.freqUnitMonth;
+      return t.freqUnitDay;
+    }
+
+    // Migrate legacy profiles seamlessly if stored before frequency selector update
+    function normalizeProfile(raw) {
+      if (!raw) return null;
+      const p = { ...raw };
+      if (!p.frequency) {
+        if (p.type === 'puffbars') {
+          p.frequency = 'week';
+          p.puffQty = p.puffsPerWeek || 3;
+        } else {
+          p.frequency = 'day';
+          p.cigQty = p.cigsPerDay || 15;
+        }
+      }
+      if (p.cigQty === undefined) p.cigQty = p.cigsPerDay || 15;
+      if (p.puffQty === undefined) p.puffQty = p.puffsPerWeek || 3;
+      return p;
+    }
+
+    // =========================================================================
     // INITIALIZATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
@@ -1193,11 +1379,10 @@
         const savedProfileRaw = localStorage.getItem(STORAGE_DATA_KEY);
 
         if (savedProfileRaw) {
-          userProfile = JSON.parse(savedProfileRaw);
+          userProfile = normalizeProfile(JSON.parse(savedProfileRaw));
         }
 
         if (!savedLang) {
-          // First time on this device -> Show Language Selection Modal
           currentLang = 'da';
           applyTranslations();
           document.getElementById('language-modal').classList.remove('hidden');
@@ -1250,6 +1435,7 @@
       // Top Navbar
       setText('nav-subtitle', t.navSubtitle);
       setText('nav-lang-label', t.langLabel);
+      setText('nav-lang-code', t.langCode);
       setText('nav-lang-flag', t.langFlag);
       setText('nav-settings-text', t.settingsText);
 
@@ -1268,14 +1454,17 @@
       setText('lbl-quit-date', t.lblQuitDate);
       setText('btn-now-onb', t.btnNow);
       setText('lbl-currency', t.lblCurrency);
-      setText('lbl-cigs-per-day', t.lblCigsPerDay);
+      setText('lbl-onb-frequency', t.lblFrequency);
+      setText('onb-freq-day', t.freqDay);
+      setText('onb-freq-week', t.freqWeek);
+      setText('onb-freq-month', t.freqMonth);
       setText('lbl-pack-price', t.lblPackPrice);
       setText('lbl-cigs-per-pack', t.lblCigsPerPack);
-      setText('lbl-puffs-per-week', t.lblPuffsPerWeek);
       setText('lbl-puff-price', t.lblPuffPrice);
       setText('lbl-puffs-per-unit', t.lblPuffsPerUnit);
       setText('onb-back-btn', t.onbBackBtn);
       setText('onb-start-btn', t.onbStartBtn);
+      updateOnboardingFrequencyUI();
 
       // Dashboard Static Labels
       setText('btn-sos-label', t.btnSosLabel);
@@ -1316,14 +1505,17 @@
       setText('set-lbl-date', t.setLblDate);
       setText('btn-now-set', t.btnNow);
       setText('set-lbl-currency', t.setLblCurrency);
-      setText('set-lbl-cigs-day', t.setLblCigsDay);
+      setText('set-lbl-frequency', t.setLblFrequency);
+      setText('set-freq-day', t.freqDay);
+      setText('set-freq-week', t.freqWeek);
+      setText('set-freq-month', t.freqMonth);
       setText('set-lbl-pack-price', t.setLblPackPrice);
       setText('set-lbl-cigs-pack', t.setLblCigsPack);
-      setText('set-lbl-puffs-week', t.setLblPuffsWeek);
       setText('set-lbl-puff-price', t.setLblPuffPrice);
       setText('set-lbl-puffs-unit', t.setLblPuffsUnit);
       setText('set-save-btn', t.setSaveBtn);
       setText('set-reset-btn', resetConfirmPending ? t.setResetConfirmBtn : t.setResetBtn);
+      updateSettingsFrequencyUI();
     }
 
     function setText(id, val) {
@@ -1332,7 +1524,7 @@
     }
 
     // =========================================================================
-    // ONBOARDING FLOW
+    // ONBOARDING FLOW & FREQUENCY PILL SELECTOR
     // =========================================================================
     function showOnboardingView() {
       document.getElementById('dashboard-view').classList.add('hidden');
@@ -1343,7 +1535,6 @@
       selectQuitType('cigarettes');
       setNowInput('onb-quit-date');
 
-      // Default currency based on language
       const currencySelect = document.getElementById('onb-currency');
       currencySelect.value = currentLang === 'da' ? 'DKK' : 'USD';
     }
@@ -1385,13 +1576,14 @@
       setText('onb-step-badge', t.stepBadge2);
       document.getElementById('step-dot-2').classList.replace('bg-slate-200', 'bg-emerald-600');
 
-      // Show relevant fields
       if (selectedOnboardingType === 'cigarettes') {
         document.getElementById('onb-cig-fields').classList.remove('hidden');
         document.getElementById('onb-puff-fields').classList.add('hidden');
+        setOnboardingFrequency('day');
       } else {
         document.getElementById('onb-cig-fields').classList.add('hidden');
         document.getElementById('onb-puff-fields').classList.remove('hidden');
+        setOnboardingFrequency('week');
       }
     }
 
@@ -1403,6 +1595,67 @@
       document.getElementById('step-dot-2').classList.replace('bg-emerald-600', 'bg-slate-200');
     }
 
+    function setOnboardingFrequency(freq) {
+      onboardingFrequency = freq;
+      updateOnboardingFrequencyUI();
+      updateOnboardingPreview();
+    }
+
+    function updateOnboardingFrequencyUI() {
+      const t = i18n[currentLang];
+      const freqLabel = getFreqUnitLabel(onboardingFrequency);
+      setText('lbl-onb-cig-qty', t.lblCigQty(freqLabel));
+      setText('lbl-onb-puff-qty', t.lblPuffQty(freqLabel));
+
+      ['day', 'week', 'month'].forEach((f) => {
+        const btn = document.getElementById(`onb-freq-${f}`);
+        if (!btn) return;
+        if (f === onboardingFrequency) {
+          btn.className = 'py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-center truncate bg-white text-emerald-800 shadow-sm';
+        } else {
+          btn.className = 'py-2 px-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-center truncate text-slate-600 hover:text-slate-900';
+        }
+      });
+    }
+
+    function updateOnboardingPreview() {
+      const t = i18n[currentLang];
+      const currency = document.getElementById('onb-currency').value || 'DKK';
+      const mult = getDailyMultiplier(onboardingFrequency);
+      const locale = currentLang === 'da' ? 'da-DK' : 'en-US';
+
+      if (selectedOnboardingType === 'cigarettes') {
+        const qty = Math.max(0, parseFloat(document.getElementById('onb-cig-qty').value) || 0);
+        const packPrice = Math.max(0, parseFloat(document.getElementById('onb-pack-price').value) || 0);
+        const perPack = Math.max(1, parseFloat(document.getElementById('onb-cigs-per-pack').value) || 20);
+
+        const dailyCigs = qty * mult;
+        const dailyCost = dailyCigs * (packPrice / perPack);
+        const monthlyCost = dailyCost * 30.4375;
+
+        setText('onb-preview-rate', t.previewCigRate(dailyCigs.toLocaleString(locale, { maximumFractionDigits: 1 })));
+        setText('onb-preview-cost', t.previewCost(formatCurrency(dailyCost, currency), formatCurrency(monthlyCost, currency)));
+      } else {
+        const qty = Math.max(0, parseFloat(document.getElementById('onb-puff-qty').value) || 0);
+        const unitPrice = Math.max(0, parseFloat(document.getElementById('onb-puff-price').value) || 0);
+        const puffsPerUnit = Math.max(1, parseFloat(document.getElementById('onb-puffs-per-unit').value) || 600);
+
+        const dailyUnits = qty * mult;
+        const dailyPuffs = Math.round(dailyUnits * puffsPerUnit);
+        const dailyCost = dailyUnits * unitPrice;
+        const monthlyCost = dailyCost * 30.4375;
+
+        setText(
+          'onb-preview-rate',
+          t.previewPuffRate(
+            dailyUnits.toLocaleString(locale, { maximumFractionDigits: 2 }),
+            dailyPuffs.toLocaleString(locale)
+          )
+        );
+        setText('onb-preview-cost', t.previewCost(formatCurrency(dailyCost, currency), formatCurrency(monthlyCost, currency)));
+      }
+    }
+
     function handleOnboardingSubmit(e) {
       e.preventDefault();
       const quitDateVal = document.getElementById('onb-quit-date').value;
@@ -1410,12 +1663,13 @@
 
       userProfile = {
         type: selectedOnboardingType,
+        frequency: onboardingFrequency,
         quitDate: new Date(quitDateVal).toISOString(),
         currency: currency,
-        cigsPerDay: Math.max(1, parseFloat(document.getElementById('onb-cigs-per-day').value) || 15),
+        cigQty: Math.max(0.1, parseFloat(document.getElementById('onb-cig-qty').value) || 15),
         packPrice: Math.max(0.1, parseFloat(document.getElementById('onb-pack-price').value) || 60),
         cigsPerPack: Math.max(1, parseFloat(document.getElementById('onb-cigs-per-pack').value) || 20),
-        puffsPerWeek: Math.max(0.1, parseFloat(document.getElementById('onb-puffs-per-week').value) || 3),
+        puffQty: Math.max(0.1, parseFloat(document.getElementById('onb-puff-qty').value) || 3),
         puffPrice: Math.max(0.1, parseFloat(document.getElementById('onb-puff-price').value) || 75),
         puffsPerUnit: Math.max(1, parseFloat(document.getElementById('onb-puffs-per-unit').value) || 600),
         cravingsResisted: 0
@@ -1487,28 +1741,31 @@
       setText('time-minutes', String(minutes).padStart(2, '0'));
       setText('time-seconds', String(seconds).padStart(2, '0'));
 
-      // Financial & Consumption Calculations
+      // Financial & Consumption Calculations using chosen frequency
+      const mult = getDailyMultiplier(userProfile.frequency || 'day');
       let moneySaved = 0;
       let monthlyRate = 0;
       let avoidedCount = 0;
 
       if (userProfile.type === 'cigarettes') {
-        const cigsPerSec = userProfile.cigsPerDay / 86400;
+        const dailyCigs = (userProfile.cigQty || 15) * mult;
+        const cigsPerSec = dailyCigs / 86400;
         const costPerCig = userProfile.packPrice / userProfile.cigsPerPack;
         avoidedCount = elapsedSeconds * cigsPerSec;
         moneySaved = avoidedCount * costPerCig;
-        monthlyRate = userProfile.cigsPerDay * 30.4375 * costPerCig;
+        monthlyRate = dailyCigs * 30.4375 * costPerCig;
 
         const packsAvoided = avoidedCount / userProfile.cigsPerPack;
         setText('stat-avoided-title', t.statAvoidedTitleCig);
         setText('stat-avoided-value', Math.floor(avoidedCount).toLocaleString(currentLang === 'da' ? 'da-DK' : 'en-US'));
         setText('stat-avoided-sub', t.statAvoidedSubCig(packsAvoided.toFixed(1)));
       } else {
-        const unitsPerSec = userProfile.puffsPerWeek / (7 * 86400);
+        const dailyUnits = (userProfile.puffQty || 3) * mult;
+        const unitsPerSec = dailyUnits / 86400;
         const unitsAvoided = elapsedSeconds * unitsPerSec;
         avoidedCount = unitsAvoided * userProfile.puffsPerUnit;
         moneySaved = unitsAvoided * userProfile.puffPrice;
-        monthlyRate = (userProfile.puffsPerWeek / 7) * 30.4375 * userProfile.puffPrice;
+        monthlyRate = dailyUnits * 30.4375 * userProfile.puffPrice;
 
         setText('stat-avoided-title', t.statAvoidedTitlePuff);
         setText('stat-avoided-value', Math.floor(avoidedCount).toLocaleString(currentLang === 'da' ? 'da-DK' : 'en-US'));
@@ -1542,15 +1799,15 @@
         }
 
         return `
-          <div class="p-3.5 rounded-2xl border ${completed ? 'bg-emerald-50/60 border-emerald-200/80' : 'bg-slate-50/70 border-slate-200/70'} transition">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${completed ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+          <div class="p-3.5 rounded-2xl border ${completed ? 'bg-emerald-50/60 border-emerald-200/80' : 'bg-slate-50/70 border-slate-200/70'} transition min-w-0">
+            <div class="flex items-start sm:items-center justify-between gap-2 mb-1.5 min-w-0">
+              <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                <span class="px-2 py-0.5 rounded-lg text-xs font-bold shrink-0 ${completed ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
                   ${m.timeLabel}
                 </span>
-                <h4 class="text-sm font-bold text-slate-900">${m.title}</h4>
+                <h4 class="text-sm font-bold text-slate-900 leading-snug break-words">${m.title}</h4>
               </div>
-              <span class="text-xs font-extrabold tabular-nums ${completed ? 'text-emerald-700' : 'text-slate-500'}">
+              <span class="text-xs font-extrabold tabular-nums shrink-0 ${completed ? 'text-emerald-700' : 'text-slate-500'}">
                 ${completed ? '✓ 100%' : `${Math.floor(pct)}%`}
               </span>
             </div>
@@ -1598,14 +1855,14 @@
         if (unlocked) unlockedCount++;
 
         return `
-          <div class="p-3.5 rounded-2xl border text-center flex flex-col items-center justify-center transition ${
+          <div class="p-3 sm:p-3.5 rounded-2xl border text-center flex flex-col items-center justify-center transition min-w-0 ${
             unlocked
               ? 'bg-gradient-to-b from-emerald-50/90 to-white border-emerald-300/80 shadow-sm'
               : 'bg-slate-50/60 border-slate-200/60 opacity-55 grayscale'
           }">
             <div class="text-2xl sm:text-3xl mb-1.5 ${unlocked ? 'animate-float' : ''}">${b.icon}</div>
-            <div class="text-xs font-bold text-slate-900 leading-snug">${b.title}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">${b.desc}</div>
+            <div class="text-xs font-bold text-slate-900 leading-snug break-words w-full">${b.title}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 leading-tight break-words w-full">${b.desc}</div>
           </div>
         `;
       }).join('');
@@ -1671,27 +1928,23 @@
       const phaseText = document.getElementById('breath-phase-text');
       const timerNum = document.getElementById('breath-timer-num');
 
-      // 4-7-8 Cycle: 4s Inhale, 7s Hold, 8s Exhale (19 seconds total)
       let cycleSec = 0;
 
       function tickBreath() {
         const langDict = i18n[currentLang];
         if (cycleSec < 4) {
-          // Inhale (4s)
           const rem = 4 - cycleSec;
           phaseText.textContent = langDict.breathInhale;
           timerNum.textContent = `${rem}s`;
-          circle.style.transform = 'scale(1.42)';
+          circle.style.transform = 'scale(1.38)';
           circle.style.backgroundColor = 'rgba(16, 185, 129, 0.92)';
         } else if (cycleSec < 11) {
-          // Hold (7s)
           const rem = 11 - cycleSec;
           phaseText.textContent = langDict.breathHold;
           timerNum.textContent = `${rem}s`;
-          circle.style.transform = 'scale(1.42)';
+          circle.style.transform = 'scale(1.38)';
           circle.style.backgroundColor = 'rgba(13, 148, 136, 0.95)';
         } else {
-          // Exhale (8s)
           const rem = 19 - cycleSec;
           phaseText.textContent = langDict.breathExhale;
           timerNum.textContent = `${rem}s`;
@@ -1732,17 +1985,19 @@
       setText('set-reset-btn', i18n[currentLang].setResetBtn);
 
       setSettingsQuitType(userProfile.type);
+      setSettingsFrequency(userProfile.frequency || (userProfile.type === 'puffbars' ? 'week' : 'day'));
       document.getElementById('set-quit-date').value = toLocalDateTimeString(new Date(userProfile.quitDate));
       document.getElementById('set-currency').value = userProfile.currency || 'DKK';
 
-      document.getElementById('set-cigs-per-day').value = userProfile.cigsPerDay || 15;
+      document.getElementById('set-cig-qty').value = userProfile.cigQty || 15;
       document.getElementById('set-pack-price').value = userProfile.packPrice || 60;
       document.getElementById('set-cigs-per-pack').value = userProfile.cigsPerPack || 20;
 
-      document.getElementById('set-puffs-per-week').value = userProfile.puffsPerWeek || 3;
+      document.getElementById('set-puff-qty').value = userProfile.puffQty || 3;
       document.getElementById('set-puff-price').value = userProfile.puffPrice || 75;
       document.getElementById('set-puffs-per-unit').value = userProfile.puffsPerUnit || 600;
 
+      updateSettingsPreview();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
@@ -1756,15 +2011,77 @@
       const puffBtn = document.getElementById('set-type-puffbars');
 
       if (type === 'cigarettes') {
-        cigBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold transition';
-        puffBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-bold transition';
+        cigBtn.className = 'py-2.5 px-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold transition truncate';
+        puffBtn.className = 'py-2.5 px-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-bold transition truncate';
         document.getElementById('set-cig-fields').classList.remove('hidden');
         document.getElementById('set-puff-fields').classList.add('hidden');
       } else {
-        puffBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold transition';
-        cigBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-bold transition';
+        puffBtn.className = 'py-2.5 px-2.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold transition truncate';
+        cigBtn.className = 'py-2.5 px-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-bold transition truncate';
         document.getElementById('set-cig-fields').classList.add('hidden');
         document.getElementById('set-puff-fields').classList.remove('hidden');
+      }
+      updateSettingsPreview();
+    }
+
+    function setSettingsFrequency(freq) {
+      settingsFrequency = freq;
+      updateSettingsFrequencyUI();
+      updateSettingsPreview();
+    }
+
+    function updateSettingsFrequencyUI() {
+      const t = i18n[currentLang];
+      const freqLabel = getFreqUnitLabel(settingsFrequency);
+      setText('set-lbl-cig-qty', t.setLblCigQty(freqLabel));
+      setText('set-lbl-puff-qty', t.setLblPuffQty(freqLabel));
+
+      ['day', 'week', 'month'].forEach((f) => {
+        const btn = document.getElementById(`set-freq-${f}`);
+        if (!btn) return;
+        if (f === settingsFrequency) {
+          btn.className = 'py-1.5 px-1.5 rounded-lg text-xs font-bold transition text-center truncate bg-white text-emerald-800 shadow-sm';
+        } else {
+          btn.className = 'py-1.5 px-1.5 rounded-lg text-xs font-bold transition text-center truncate text-slate-600 hover:text-slate-900';
+        }
+      });
+    }
+
+    function updateSettingsPreview() {
+      const t = i18n[currentLang];
+      const currency = document.getElementById('set-currency').value || 'DKK';
+      const mult = getDailyMultiplier(settingsFrequency);
+      const locale = currentLang === 'da' ? 'da-DK' : 'en-US';
+
+      if (settingsSelectedType === 'cigarettes') {
+        const qty = Math.max(0, parseFloat(document.getElementById('set-cig-qty').value) || 0);
+        const packPrice = Math.max(0, parseFloat(document.getElementById('set-pack-price').value) || 0);
+        const perPack = Math.max(1, parseFloat(document.getElementById('set-cigs-per-pack').value) || 20);
+
+        const dailyCigs = qty * mult;
+        const dailyCost = dailyCigs * (packPrice / perPack);
+        const monthlyCost = dailyCost * 30.4375;
+
+        setText('set-preview-rate', t.previewCigRate(dailyCigs.toLocaleString(locale, { maximumFractionDigits: 1 })));
+        setText('set-preview-cost', t.previewCost(formatCurrency(dailyCost, currency), formatCurrency(monthlyCost, currency)));
+      } else {
+        const qty = Math.max(0, parseFloat(document.getElementById('set-puff-qty').value) || 0);
+        const unitPrice = Math.max(0, parseFloat(document.getElementById('set-puff-price').value) || 0);
+        const puffsPerUnit = Math.max(1, parseFloat(document.getElementById('set-puffs-per-unit').value) || 600);
+
+        const dailyUnits = qty * mult;
+        const dailyPuffs = Math.round(dailyUnits * puffsPerUnit);
+        const dailyCost = dailyUnits * unitPrice;
+        const monthlyCost = dailyCost * 30.4375;
+
+        setText(
+          'set-preview-rate',
+          t.previewPuffRate(
+            dailyUnits.toLocaleString(locale, { maximumFractionDigits: 2 }),
+            dailyPuffs.toLocaleString(locale)
+          )
+        );
+        setText('set-preview-cost', t.previewCost(formatCurrency(dailyCost, currency), formatCurrency(monthlyCost, currency)));
       }
     }
 
@@ -1775,12 +2092,13 @@
       userProfile = {
         ...userProfile,
         type: settingsSelectedType,
+        frequency: settingsFrequency,
         quitDate: new Date(quitDateVal).toISOString(),
         currency: document.getElementById('set-currency').value,
-        cigsPerDay: Math.max(1, parseFloat(document.getElementById('set-cigs-per-day').value) || 15),
+        cigQty: Math.max(0.1, parseFloat(document.getElementById('set-cig-qty').value) || 15),
         packPrice: Math.max(0.1, parseFloat(document.getElementById('set-pack-price').value) || 60),
         cigsPerPack: Math.max(1, parseFloat(document.getElementById('set-cigs-per-pack').value) || 20),
-        puffsPerWeek: Math.max(0.1, parseFloat(document.getElementById('set-puffs-per-week').value) || 3),
+        puffQty: Math.max(0.1, parseFloat(document.getElementById('set-puff-qty').value) || 3),
         puffPrice: Math.max(0.1, parseFloat(document.getElementById('set-puff-price').value) || 75),
         puffsPerUnit: Math.max(1, parseFloat(document.getElementById('set-puffs-per-unit').value) || 600),
       };
@@ -1809,7 +2127,6 @@
           resetBtn.classList.replace('text-white', 'text-rose-700');
         }, 4000);
       } else {
-        // Confirmed reset
         localStorage.removeItem(STORAGE_DATA_KEY);
         userProfile = null;
         if (dashboardInterval) clearInterval(dashboardInterval);
@@ -1851,7 +2168,7 @@
     function showToast(message) {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      toast.className = 'px-4 py-3 rounded-2xl bg-slate-900/95 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0';
+      toast.className = 'px-4 py-3 rounded-2xl bg-slate-900/95 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 text-center';
       toast.textContent = message;
       container.appendChild(toast);
 
