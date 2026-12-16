@@ -617,8 +617,8 @@
       <!-- Two-Column Layout: Health Recovery Timeline & Achievements -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 min-w-0-fix">
 
-        <!-- Health Recovery Timeline (7 cols) -->
-        <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-7 border border-slate-200/80 shadow-sm min-w-0">
+        <!-- Health Recovery Timeline (6 cols) -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-4 sm:p-7 border border-slate-200/80 shadow-sm min-w-0">
           <div class="flex items-center justify-between gap-3 mb-4 sm:mb-5">
             <div class="min-w-0">
               <h2 id="health-section-title" class="text-base sm:text-xl font-bold text-slate-900">Din krops genopbygning</h2>
@@ -636,19 +636,52 @@
           </div>
         </div>
 
-        <!-- Achievements / Badges Grid (5 cols) -->
-        <div class="lg:col-span-5 bg-white rounded-3xl p-4 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col min-w-0">
-          <div class="flex items-center justify-between gap-2 mb-4 sm:mb-5">
+        <!-- Expanded Achievements / Badges Section (6 cols) -->
+        <div class="lg:col-span-6 bg-white rounded-3xl p-4 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col min-w-0">
+          <!-- Header & Overall Progress -->
+          <div class="flex items-start justify-between gap-2 mb-3">
             <div class="min-w-0">
               <h2 id="badges-section-title" class="text-base sm:text-xl font-bold text-slate-900">Milepæle &amp; Trofæer</h2>
-              <p id="badges-section-sub" class="text-xs sm:text-sm text-slate-500">Lås op for mærker på din rejse</p>
+              <p id="badges-section-sub" class="text-xs sm:text-sm text-slate-500">Tryk på et mærke for at se detaljer</p>
             </div>
-            <span id="badges-count-pill" class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0">
-              0 / 8
+            <span id="badges-count-pill" class="px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0 tabular-nums">
+              0 / 27
             </span>
           </div>
 
-          <div id="badges-grid" class="grid grid-cols-2 gap-2.5 sm:gap-3 flex-1 min-w-0-fix">
+          <!-- Overall Badge Completion Progress Bar -->
+          <div class="mb-4">
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="badges-overall-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-700" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Next Up Badge Spotlight Card -->
+          <div id="badge-next-spotlight" class="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50/90 via-teal-50/70 to-slate-50 border border-emerald-200/80 min-w-0">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Category Filter Pills (Mobile-safe wrapping) -->
+          <div class="flex flex-wrap gap-1.5 mb-4" role="tablist" aria-label="Badge Categories">
+            <button type="button" id="badge-cat-all" onclick="setBadgeCategory('all')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm">
+              Alle
+            </button>
+            <button type="button" id="badge-cat-time" onclick="setBadgeCategory('time')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+              Tid
+            </button>
+            <button type="button" id="badge-cat-savings" onclick="setBadgeCategory('savings')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+              Opsparing
+            </button>
+            <button type="button" id="badge-cat-avoided" onclick="setBadgeCategory('avoided')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+              Undgået
+            </button>
+            <button type="button" id="badge-cat-willpower" onclick="setBadgeCategory('willpower')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+              Viljestyrke
+            </button>
+          </div>
+
+          <!-- Responsive Badges Grid (2 cols on 320px-480px phones, 3 cols on sm+) -->
+          <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 flex-1 min-w-0-fix content-start">
             <!-- Populated dynamically via JS -->
           </div>
         </div>
@@ -963,6 +996,69 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL 4: BADGE DETAIL MODAL                                             -->
+  <!-- ======================================================================= -->
+  <div id="badge-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeBadgeDetailModal()">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-7 shadow-2xl border border-slate-100 m-auto max-h-[calc(100dvh-24px)] overflow-y-auto text-center relative">
+      <button
+        type="button"
+        onclick="closeBadgeDetailModal()"
+        class="absolute top-4 right-4 w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
+        aria-label="Close"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+
+      <!-- Category Pill -->
+      <span id="bd-category-pill" class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70 mb-4">
+        Tid
+      </span>
+
+      <!-- Badge Emblem -->
+      <div id="bd-icon-wrap" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl mx-auto mb-4 flex items-center justify-center text-4xl sm:text-5xl shadow-inner border">
+        🌱
+      </div>
+
+      <!-- Status Pill -->
+      <div class="mb-2">
+        <span id="bd-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold">
+          Låst op
+        </span>
+      </div>
+
+      <!-- Title & Description -->
+      <h3 id="bd-title" class="text-xl font-extrabold text-slate-900 mb-1.5 break-words">Første time</h3>
+      <p id="bd-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5 break-words">
+        Du har klaret din allerførste time uden nikotin!
+      </p>
+
+      <!-- Requirement & Progress Box -->
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-left mb-5">
+        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 mb-1.5">
+          <span id="bd-req-label">Krav</span>
+          <span id="bd-pct-text" class="font-extrabold text-emerald-700 tabular-nums">100%</span>
+        </div>
+        <p id="bd-req-text" class="text-xs text-slate-500 mb-2.5 break-words">1 time uden nikotin</p>
+        <div class="w-full h-2.5 rounded-full bg-slate-200/80 overflow-hidden mb-2">
+          <div id="bd-progress-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 100%"></div>
+        </div>
+        <div id="bd-progress-values" class="text-[11px] font-semibold text-slate-500 text-right tabular-nums">
+          1 / 1
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="closeBadgeDetailModal()"
+        id="bd-close-btn"
+        class="w-full py-3 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-95"
+      >
+        Luk
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- APPLICATION LOGIC & INTERNATIONALIZATION                                -->
   <!-- ======================================================================= -->
   <script>
@@ -980,6 +1076,8 @@
     let dashboardInterval = null;
     let resetConfirmPending = false;
     let resetTimeout = null;
+    let activeBadgeCategory = 'all';
+    let activeDetailBadgeId = null;
 
     // Breathing Exercise State
     let breathingActive = false;
@@ -1056,7 +1154,21 @@
         healthSectionTitle: 'Din krops genopbygning',
         healthSectionSub: 'Følg hvordan din krop heler time for time',
         badgesSectionTitle: 'Milepæle & Trofæer',
-        badgesSectionSub: 'Lås op for mærker på din rejse',
+        badgesSectionSub: 'Tryk på et mærke for at se fremskridt og krav',
+        badgesUnlockedPill: (u, total) => `${u} / ${total} Låst op`,
+        badgeNextUpLabel: 'Næste mærke på vej',
+        badgeAllUnlockedTitle: 'Alle 27 trofæer låst op!',
+        badgeAllUnlockedDesc: 'Du har mestret hver eneste milepæl på rejsen. Respekt!',
+        badgeCatAll: 'Alle',
+        badgeCatTime: 'Tid',
+        badgeCatSavings: 'Opsparing',
+        badgeCatAvoided: 'Undgået',
+        badgeCatWillpower: 'Viljestyrke',
+        bdUnlocked: '✓ Låst op',
+        bdLocked: '🔒 Låst',
+        bdReqLabel: 'Krav for at låse op',
+        bdCloseBtn: 'Luk',
+        toastBadgeUnlocked: (icon, title) => `Nyt trofæ låst op: ${icon} ${title}!`,
         footerText: 'Stop Rygning — Gemmes lokalt på din enhed. Gratis & privat.',
         sosTitle: 'Trang-hjælp (SOS)',
         sosIntro: 'En trang varer typisk kun 3–5 minutter. Træk vejret dybt med 4-7-8 øvelsen herunder, indtil bølgen lægger sig.',
@@ -1135,16 +1247,6 @@
             title: 'Halveret risiko for hjertesygdom',
             desc: 'Din risiko for hjerte-kar-sygdomme er nu halveret.'
           }
-        ],
-        badges: [
-          { id: 'b24h', icon: '🌱', title: 'Første 24 timer', desc: '1 hel dag uden nikotin' },
-          { id: 'b3d', icon: '🔥', title: '72 timers muren', desc: '3 dage fri — det værste er ovre' },
-          { id: 'b1w', icon: '🛡️', title: '1 uge stærk', desc: '7 dage i træk' },
-          { id: 'b2w', icon: '🌿', title: '2 ugers frihed', desc: '14 dage med frisk luft' },
-          { id: 'b1m', icon: '🏆', title: '1 måneds mester', desc: '30 dage uden tilbagefald' },
-          { id: 'b100', icon: '💯', title: '100 undgået', desc: '100 cigaretter eller puffs sparet' },
-          { id: 'bcrave1', icon: '🧠', title: 'Viljestyrke', desc: 'Modstået din første trang' },
-          { id: 'bcrave5', icon: '💎', title: 'Ubrydelig', desc: 'Modstået 5 eller flere trange' }
         ],
         tipsCigarettes: [
           'Drik et stort glas koldt vand langsomt for at dæmpe trangen og holde hænderne beskæftiget.',
@@ -1229,7 +1331,21 @@
         healthSectionTitle: 'Body Recovery Timeline',
         healthSectionSub: 'Watch how your body heals hour by hour',
         badgesSectionTitle: 'Milestones & Badges',
-        badgesSectionSub: 'Unlock achievements along your journey',
+        badgesSectionSub: 'Tap any badge to view progress & details',
+        badgesUnlockedPill: (u, total) => `${u} / ${total} Unlocked`,
+        badgeNextUpLabel: 'Next Up Badge',
+        badgeAllUnlockedTitle: 'All 27 Badges Unlocked!',
+        badgeAllUnlockedDesc: 'You have conquered every single milestone on your journey. Legendary!',
+        badgeCatAll: 'All',
+        badgeCatTime: 'Time',
+        badgeCatSavings: 'Savings',
+        badgeCatAvoided: 'Avoided',
+        badgeCatWillpower: 'Willpower',
+        bdUnlocked: '✓ Unlocked',
+        bdLocked: '🔒 Locked',
+        bdReqLabel: 'Unlock Requirement',
+        bdCloseBtn: 'Close',
+        toastBadgeUnlocked: (icon, title) => `New badge unlocked: ${icon} ${title}!`,
         footerText: 'Stop Rygning — Stored locally on your device. Free & private.',
         sosTitle: 'Craving SOS',
         sosIntro: 'A craving typically lasts only 3–5 minutes. Follow the 4-7-8 breathing visualizer below until the wave passes.',
@@ -1309,16 +1425,6 @@
             desc: 'Your excess risk of coronary heart disease is now half that of a smoker.'
           }
         ],
-        badges: [
-          { id: 'b24h', icon: '🌱', title: 'First 24 Hours', desc: '1 full day nicotine-free' },
-          { id: 'b3d', icon: '🔥', title: '72-Hour Wall', desc: '3 days free — peak withdrawal passed' },
-          { id: 'b1w', icon: '🛡️', title: '1 Week Strong', desc: '7 consecutive days free' },
-          { id: 'b2w', icon: '🌿', title: '2 Weeks Freedom', desc: '14 days of clean air' },
-          { id: 'b1m', icon: '🏆', title: '1 Month Champion', desc: '30 days smoke/vape free' },
-          { id: 'b100', icon: '💯', title: '100 Avoided', desc: '100 cigarettes or puffs skipped' },
-          { id: 'bcrave1', icon: '🧠', title: 'Willpower', desc: 'Resisted your first craving' },
-          { id: 'bcrave5', icon: '💎', title: 'Unbreakable', desc: 'Resisted 5 or more cravings' }
-        ],
         tipsCigarettes: [
           'Drink a tall glass of ice-cold water slowly to curb the urge and occupy your hands.',
           'Take a brisk 5-minute walk outside — fresh air resets your brain’s reward pathways.',
@@ -1337,6 +1443,477 @@
     };
 
     // =========================================================================
+    // EXPANDED BADGES SYSTEM (27 BADGES ACROSS 4 CATEGORIES)
+    // =========================================================================
+    function getBadgeDefinitions(metrics) {
+      const isDa = currentLang === 'da';
+      const isPuff = userProfile && userProfile.type === 'puffbars';
+      const currency = (userProfile && userProfile.currency) || 'DKK';
+      const locale = isDa ? 'da-DK' : 'en-US';
+
+      const fmtMoneyShort = (val) => {
+        try {
+          return new Intl.NumberFormat(locale, {
+            style: 'currency',
+            currency: currency,
+            maximumFractionDigits: 0
+          }).format(val);
+        } catch (e) {
+          return `${Math.round(val)} ${currency}`;
+        }
+      };
+
+      const fmtTimeProgress = (sec, targetSec) => {
+        const curH = sec / 3600;
+        const tgtH = targetSec / 3600;
+        if (tgtH < 48) {
+          return isDa
+            ? `${curH.toFixed(1)} / ${tgtH} timer`
+            : `${curH.toFixed(1)} / ${tgtH} hrs`;
+        }
+        const curD = Math.floor(sec / 86400);
+        const tgtD = Math.round(targetSec / 86400);
+        return isDa
+          ? `${curD} / ${tgtD} dage`
+          : `${curD} / ${tgtD} days`;
+      };
+
+      const unitWord = isPuff
+        ? (isDa ? 'sug' : 'puffs')
+        : (isDa ? 'cigaretter' : 'cigarettes');
+
+      const unitMultiplier = isPuff ? 10 : 1; // 200 puffs vs 20 cigs, etc.
+
+      const rawBadges = [
+        // --- 1. TIME MILESTONES (10 Badges) ---
+        {
+          id: 't_1h',
+          category: 'time',
+          icon: '⏱️',
+          title: isDa ? 'Første time' : 'First Hour',
+          shortDesc: isDa ? '1 time uden nikotin' : '1 hour nicotine-free',
+          fullDesc: isDa
+            ? 'Din første hele time uden nikotin er i hus. Hver stor rejse begynder med det første skridt!'
+            : 'Your very first full hour nicotine-free is complete. Every great journey begins with a single step!',
+          reqText: isDa ? '1 time uden nikotin' : '1 hour nicotine-free',
+          current: metrics.elapsedSeconds,
+          target: 3600,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 3600), 3600)
+        },
+        {
+          id: 't_24h',
+          category: 'time',
+          icon: '🌱',
+          title: isDa ? 'Første 24 timer' : 'One Full Day',
+          shortDesc: isDa ? '1 hel dag uden nikotin' : '24 hours nicotine-free',
+          fullDesc: isDa
+            ? 'Et helt døgn uden at give efter! Kulilten i dit blod er allerede begyndt at forsvinde.'
+            : 'A full 24 hours without giving in! Carbon monoxide in your blood is already clearing out.',
+          reqText: isDa ? '24 timer (1 dag)' : '24 hours (1 day)',
+          current: metrics.elapsedSeconds,
+          target: 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 86400), 86400)
+        },
+        {
+          id: 't_72h',
+          category: 'time',
+          icon: '🔥',
+          title: isDa ? 'Nikotinfri (72 timer)' : 'Nicotine Free',
+          shortDesc: isDa ? '3 dage fri — toppen er ovre' : '72 hours — peak passed',
+          fullDesc: isDa
+            ? 'Efter 72 timer er nikotinen ude af kroppen. Du har brudt gennem den hårdeste fysiske mur!'
+            : 'At 72 hours, nicotine is cleared from your body. You have broken through the toughest physical barrier!',
+          reqText: isDa ? '72 timer (3 dage)' : '72 hours (3 days)',
+          current: metrics.elapsedSeconds,
+          target: 3 * 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 3 * 86400), 3 * 86400)
+        },
+        {
+          id: 't_7d',
+          category: 'time',
+          icon: '🛡️',
+          title: isDa ? '1 uge stærk' : 'One Week Strong',
+          shortDesc: isDa ? '7 dage i træk' : '7 consecutive days',
+          fullDesc: isDa
+            ? 'En hel uge uden røg eller damp! Dine luftveje slapper af, og energien vender tilbage.'
+            : 'One full week smoke and vape free! Your airways are relaxing and natural energy is returning.',
+          reqText: isDa ? '7 dage' : '7 days',
+          current: metrics.elapsedSeconds,
+          target: 7 * 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 7 * 86400), 7 * 86400)
+        },
+        {
+          id: 't_14d',
+          category: 'time',
+          icon: '🌿',
+          title: isDa ? '2 ugers stime' : 'Two-Week Streak',
+          shortDesc: isDa ? '14 dage med frisk luft' : '14 days of clean air',
+          fullDesc: isDa
+            ? 'To uger! Dine nye nikotinfri rutiner er ved at blive din nye hverdag.'
+            : 'Two weeks strong! Your new nicotine-free routines are quickly becoming second nature.',
+          reqText: isDa ? '14 dage' : '14 days',
+          current: metrics.elapsedSeconds,
+          target: 14 * 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 14 * 86400), 14 * 86400)
+        },
+        {
+          id: 't_30d',
+          category: 'time',
+          icon: '🏆',
+          title: isDa ? '30-dages mester' : '30-Day Champion',
+          shortDesc: isDa ? '1 hel måned fri' : '1 full month free',
+          fullDesc: isDa
+            ? '30 dage uden tilbagefald! Din lungefunktion og dit blodomløb er markant forbedret.'
+            : '30 days without relapse! Your lung function and circulation have noticeably improved.',
+          reqText: isDa ? '30 dage' : '30 days',
+          current: metrics.elapsedSeconds,
+          target: 30 * 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 30 * 86400), 30 * 86400)
+        },
+        {
+          id: 't_90d',
+          category: 'time',
+          icon: '🦅',
+          title: isDa ? 'Kvartals-helt' : 'Quarter-Year Hero',
+          shortDesc: isDa ? '90 dage i frihed' : '90 days of freedom',
+          fullDesc: isDa
+            ? 'Tre hele måneder! Hjernens dopaminreceptorer er nu stort set vendt tilbage til normal.'
+            : 'Three full months! Your brain’s dopamine receptors have largely returned to baseline normal.',
+          reqText: isDa ? '90 dage' : '90 days',
+          current: metrics.elapsedSeconds,
+          target: 90 * 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 90 * 86400), 90 * 86400)
+        },
+        {
+          id: 't_180d',
+          category: 'time',
+          icon: '🌟',
+          title: isDa ? 'Halvårs-legende' : 'Half-Year Legend',
+          shortDesc: isDa ? '180 dage uden nikotin' : '180 days nicotine-free',
+          fullDesc: isDa
+            ? 'Et halvt år! Stressniveauet er lavere, og du styrer din egen hverdag uden afhængighed.'
+            : 'Half a year! Your baseline stress is lower and you command your days free from dependency.',
+          reqText: isDa ? '180 dage' : '180 days',
+          current: metrics.elapsedSeconds,
+          target: 180 * 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 180 * 86400), 180 * 86400)
+        },
+        {
+          id: 't_365d',
+          category: 'time',
+          icon: '👑',
+          title: isDa ? '1 års jubilæum' : 'Smoke-Free Anniversary',
+          shortDesc: isDa ? '365 dage — et helt år!' : '365 days — a full year!',
+          fullDesc: isDa
+            ? 'Et helt år uden røg og damp! Din risiko for hjerte-kar-sygdomme er nu halveret.'
+            : 'One full year smoke and vape free! Your excess risk of heart disease is now cut in half.',
+          reqText: isDa ? '365 dage (1 år)' : '365 days (1 year)',
+          current: metrics.elapsedSeconds,
+          target: 365 * 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 365 * 86400), 365 * 86400)
+        },
+        {
+          id: 't_730d',
+          category: 'time',
+          icon: '🏛️',
+          title: isDa ? 'To-års titan' : 'Two-Year Titan',
+          shortDesc: isDa ? '730 dage i træk' : '730 days strong',
+          fullDesc: isDa
+            ? 'To fulde år i frihed! Du er et levende bevis på udholdenhed og selvdisciplin.'
+            : 'Two full years of freedom! You are living proof of resilience and self-mastery.',
+          reqText: isDa ? '730 dage (2 år)' : '730 days (2 years)',
+          current: metrics.elapsedSeconds,
+          target: 730 * 86400,
+          progressLabel: fmtTimeProgress(Math.min(metrics.elapsedSeconds, 730 * 86400), 730 * 86400)
+        },
+
+        // --- 2. SAVINGS MILESTONES (6 Badges) ---
+        {
+          id: 's_100',
+          category: 'savings',
+          icon: '🪙',
+          title: isDa ? 'Klog opsparer' : 'Smart Saver',
+          shortDesc: isDa ? `${fmtMoneyShort(100)} sparet` : `${fmtMoneyShort(100)} saved`,
+          fullDesc: isDa
+            ? `Dine første ${fmtMoneyShort(100)} er blevet i din lomme i stedet for at gå op i røg!`
+            : `Your first ${fmtMoneyShort(100)} stayed in your pocket instead of going up in smoke!`,
+          reqText: isDa ? `Spar ${fmtMoneyShort(100)}` : `Save ${fmtMoneyShort(100)}`,
+          current: metrics.moneySaved,
+          target: 100,
+          progressLabel: `${fmtMoneyShort(Math.min(metrics.moneySaved, 100))} / ${fmtMoneyShort(100)}`
+        },
+        {
+          id: 's_500',
+          category: 'savings',
+          icon: '💵',
+          title: isDa ? 'Pengepungens vogter' : 'Wallet Warrior',
+          shortDesc: isDa ? `${fmtMoneyShort(500)} sparet` : `${fmtMoneyShort(500)} saved`,
+          fullDesc: isDa
+            ? `${fmtMoneyShort(500)} sparet! Det svarer allerede til en lækker middag eller nyt tøj.`
+            : `${fmtMoneyShort(500)} saved! That easily covers a great dinner out or new gear.`,
+          reqText: isDa ? `Spar ${fmtMoneyShort(500)}` : `Save ${fmtMoneyShort(500)}`,
+          current: metrics.moneySaved,
+          target: 500,
+          progressLabel: `${fmtMoneyShort(Math.min(metrics.moneySaved, 500))} / ${fmtMoneyShort(500)}`
+        },
+        {
+          id: 's_1000',
+          category: 'savings',
+          icon: '💰',
+          title: isDa ? 'Tusind-klubben' : 'Thousand Club',
+          shortDesc: isDa ? `${fmtMoneyShort(1000)} sparet` : `${fmtMoneyShort(1000)} saved`,
+          fullDesc: isDa
+            ? `Du har rundet ${fmtMoneyShort(1000)} i rene besparelser! Din økonomi mærker forskellen.`
+            : `You have crossed ${fmtMoneyShort(1000)} in pure savings! Your wallet feels the difference.`,
+          reqText: isDa ? `Spar ${fmtMoneyShort(1000)}` : `Save ${fmtMoneyShort(1000)}`,
+          current: metrics.moneySaved,
+          target: 1000,
+          progressLabel: `${fmtMoneyShort(Math.min(metrics.moneySaved, 1000))} / ${fmtMoneyShort(1000)}`
+        },
+        {
+          id: 's_2500',
+          category: 'savings',
+          icon: '🎁',
+          title: isDa ? 'Forkæl dig selv' : 'Treat Yourself',
+          shortDesc: isDa ? `${fmtMoneyShort(2500)} sparet` : `${fmtMoneyShort(2500)} saved`,
+          fullDesc: isDa
+            ? `${fmtMoneyShort(2500)} sparet! Husk at belønne dig selv for din fantastiske indsats.`
+            : `${fmtMoneyShort(2500)} saved! Don’t forget to reward yourself for your incredible commitment.`,
+          reqText: isDa ? `Spar ${fmtMoneyShort(2500)}` : `Save ${fmtMoneyShort(2500)}`,
+          current: metrics.moneySaved,
+          target: 2500,
+          progressLabel: `${fmtMoneyShort(Math.min(metrics.moneySaved, 2500))} / ${fmtMoneyShort(2500)}`
+        },
+        {
+          id: 's_5000',
+          category: 'savings',
+          icon: '🏦',
+          title: isDa ? 'Formuebygger' : 'Wealth Builder',
+          shortDesc: isDa ? `${fmtMoneyShort(5000)} sparet` : `${fmtMoneyShort(5000)} saved`,
+          fullDesc: isDa
+            ? `Hele ${fmtMoneyShort(5000)} sparet! Det er nok til en weekendtur eller en stor investering.`
+            : `A massive ${fmtMoneyShort(5000)} saved! Enough for a weekend getaway or meaningful investment.`,
+          reqText: isDa ? `Spar ${fmtMoneyShort(5000)}` : `Save ${fmtMoneyShort(5000)}`,
+          current: metrics.moneySaved,
+          target: 5000,
+          progressLabel: `${fmtMoneyShort(Math.min(metrics.moneySaved, 5000))} / ${fmtMoneyShort(5000)}`
+        },
+        {
+          id: 's_10000',
+          category: 'savings',
+          icon: '💎',
+          title: isDa ? 'Økonomisk frihed' : 'Financial Freedom',
+          shortDesc: isDa ? `${fmtMoneyShort(10000)} sparet` : `${fmtMoneyShort(10000)} saved`,
+          fullDesc: isDa
+            ? `${fmtMoneyShort(10000)} beholdt på din konto! Et imponerende økonomisk vendepunkt.`
+            : `${fmtMoneyShort(10000)} kept in your bank account! A monumental financial milestone.`,
+          reqText: isDa ? `Spar ${fmtMoneyShort(10000)}` : `Save ${fmtMoneyShort(10000)}`,
+          current: metrics.moneySaved,
+          target: 10000,
+          progressLabel: `${fmtMoneyShort(Math.min(metrics.moneySaved, 10000))} / ${fmtMoneyShort(10000)}`
+        },
+
+        // --- 3. AVOIDED UNITS MILESTONES (5 Badges, tailored to Cigarettes vs PuffBars) ---
+        {
+          id: 'a_tier1',
+          category: 'avoided',
+          icon: '🚭',
+          title: isPuff
+            ? (isDa ? 'Første 200 sug sparet' : 'First 200 Puffs Skipped')
+            : (isDa ? 'Første pakke undgået' : 'First Pack Skipped'),
+          shortDesc: isPuff
+            ? (isDa ? '200 sug undgået' : '200 puffs avoided')
+            : (isDa ? '20 cigaretter undgået' : '20 cigarettes avoided'),
+          fullDesc: isDa
+            ? `Du har allerede sagt nej tak til ${(20 * unitMultiplier).toLocaleString(locale)} ${unitWord}. Din krop takker dig!`
+            : `You have already said no to ${(20 * unitMultiplier).toLocaleString(locale)} ${unitWord}. Your lungs thank you!`,
+          reqText: isDa
+            ? `Undgå ${(20 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+            : `Avoid ${(20 * unitMultiplier).toLocaleString(locale)} ${unitWord}`,
+          current: metrics.avoidedCount,
+          target: 20 * unitMultiplier,
+          progressLabel: `${Math.floor(Math.min(metrics.avoidedCount, 20 * unitMultiplier)).toLocaleString(locale)} / ${(20 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+        },
+        {
+          id: 'a_tier2',
+          category: 'avoided',
+          icon: '💯',
+          title: isDa ? 'Hundred-klubben' : 'Century Club',
+          shortDesc: isDa
+            ? `${(100 * unitMultiplier).toLocaleString(locale)} ${unitWord} undgået`
+            : `${(100 * unitMultiplier).toLocaleString(locale)} ${unitWord} avoided`,
+          fullDesc: isDa
+            ? `Imponerende! ${(100 * unitMultiplier).toLocaleString(locale)} ${unitWord}, som aldrig nåede dine lunger.`
+            : `Impressive! ${(100 * unitMultiplier).toLocaleString(locale)} ${unitWord} that never touched your lungs.`,
+          reqText: isDa
+            ? `Undgå ${(100 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+            : `Avoid ${(100 * unitMultiplier).toLocaleString(locale)} ${unitWord}`,
+          current: metrics.avoidedCount,
+          target: 100 * unitMultiplier,
+          progressLabel: `${Math.floor(Math.min(metrics.avoidedCount, 100 * unitMultiplier)).toLocaleString(locale)} / ${(100 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+        },
+        {
+          id: 'a_tier3',
+          category: 'avoided',
+          icon: '🫁',
+          title: isDa ? 'Rene lunger' : 'Clean Lungs',
+          shortDesc: isDa
+            ? `${(500 * unitMultiplier).toLocaleString(locale)} ${unitWord} undgået`
+            : `${(500 * unitMultiplier).toLocaleString(locale)} ${unitWord} avoided`,
+          fullDesc: isDa
+            ? `${(500 * unitMultiplier).toLocaleString(locale)} ${unitWord} sprunget over! Du trækker vejret mærkbart friere.`
+            : `${(500 * unitMultiplier).toLocaleString(locale)} ${unitWord} skipped! You are breathing noticeably freer.`,
+          reqText: isDa
+            ? `Undgå ${(500 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+            : `Avoid ${(500 * unitMultiplier).toLocaleString(locale)} ${unitWord}`,
+          current: metrics.avoidedCount,
+          target: 500 * unitMultiplier,
+          progressLabel: `${Math.floor(Math.min(metrics.avoidedCount, 500 * unitMultiplier)).toLocaleString(locale)} / ${(500 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+        },
+        {
+          id: 'a_tier4',
+          category: 'avoided',
+          icon: '🌪️',
+          title: isDa ? 'Tusind undveget' : 'Thousand Dodged',
+          shortDesc: isDa
+            ? `${(1000 * unitMultiplier).toLocaleString(locale)} ${unitWord} undgået`
+            : `${(1000 * unitMultiplier).toLocaleString(locale)} ${unitWord} avoided`,
+          fullDesc: isDa
+            ? `Et svimlende antal på ${(1000 * unitMultiplier).toLocaleString(locale)} ${unitWord} undgået!`
+            : `A staggering ${(1000 * unitMultiplier).toLocaleString(locale)} ${unitWord} dodged!`,
+          reqText: isDa
+            ? `Undgå ${(1000 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+            : `Avoid ${(1000 * unitMultiplier).toLocaleString(locale)} ${unitWord}`,
+          current: metrics.avoidedCount,
+          target: 1000 * unitMultiplier,
+          progressLabel: `${Math.floor(Math.min(metrics.avoidedCount, 1000 * unitMultiplier)).toLocaleString(locale)} / ${(1000 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+        },
+        {
+          id: 'a_tier5',
+          category: 'avoided',
+          icon: '🏰',
+          title: isDa ? 'Uindtagelig fæstning' : 'Five-Thousand Fortress',
+          shortDesc: isDa
+            ? `${(5000 * unitMultiplier).toLocaleString(locale)} ${unitWord} undgået`
+            : `${(5000 * unitMultiplier).toLocaleString(locale)} ${unitWord} avoided`,
+          fullDesc: isDa
+            ? `Du har undgået ${(5000 * unitMultiplier).toLocaleString(locale)} ${unitWord}. En ekstraordinær sejr for dit helbred!`
+            : `You have avoided ${(5000 * unitMultiplier).toLocaleString(locale)} ${unitWord}. An extraordinary victory for your health!`,
+          reqText: isDa
+            ? `Undgå ${(5000 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+            : `Avoid ${(5000 * unitMultiplier).toLocaleString(locale)} ${unitWord}`,
+          current: metrics.avoidedCount,
+          target: 5000 * unitMultiplier,
+          progressLabel: `${Math.floor(Math.min(metrics.avoidedCount, 5000 * unitMultiplier)).toLocaleString(locale)} / ${(5000 * unitMultiplier).toLocaleString(locale)} ${unitWord}`
+        },
+
+        // --- 4. CRAVING RESILIENCE & MINDFULNESS MILESTONES (6 Badges) ---
+        {
+          id: 'w_1',
+          category: 'willpower',
+          icon: '🏄',
+          title: isDa ? 'Trang-surfer' : 'Urge Surfer',
+          shortDesc: isDa ? '1 trang modstået' : '1 craving resisted',
+          fullDesc: isDa
+            ? 'Du red bølgen af og modstod din første trang! Det beviser, at du har kontrollen.'
+            : 'You rode out the wave and resisted your first craving! That proves you are in control.',
+          reqText: isDa ? 'Modstå 1 trang' : 'Resist 1 craving',
+          current: metrics.cravingsResisted,
+          target: 1,
+          progressLabel: `${Math.min(metrics.cravingsResisted, 1)} / 1`
+        },
+        {
+          id: 'w_5',
+          category: 'willpower',
+          icon: '🧠',
+          title: isDa ? 'Roligt sind' : 'Calm Mind',
+          shortDesc: isDa ? '5 trange modstået' : '5 cravings resisted',
+          fullDesc: isDa
+            ? 'Fem gange har trangen banket på, og fem gange har du lukket døren i!'
+            : 'Five times cravings knocked, and five times you shut the door!',
+          reqText: isDa ? 'Modstå 5 trange' : 'Resist 5 cravings',
+          current: metrics.cravingsResisted,
+          target: 5,
+          progressLabel: `${Math.min(metrics.cravingsResisted, 5)} / 5`
+        },
+        {
+          id: 'w_15',
+          category: 'willpower',
+          icon: '⚔️',
+          title: isDa ? 'Jernvilje' : 'Iron Willpower',
+          shortDesc: isDa ? '15 trange modstået' : '15 cravings resisted',
+          fullDesc: isDa
+            ? '15 overvundne øjeblikke! Hver gang du siger nej, bliver din hjerne stærkere.'
+            : '15 moments conquered! Every time you say no, your brain rewires stronger.',
+          reqText: isDa ? 'Modstå 15 trange' : 'Resist 15 cravings',
+          current: metrics.cravingsResisted,
+          target: 15,
+          progressLabel: `${Math.min(metrics.cravingsResisted, 15)} / 15`
+        },
+        {
+          id: 'w_30',
+          category: 'willpower',
+          icon: '🧘',
+          title: isDa ? 'Zen-mester' : 'Zen Master',
+          shortDesc: isDa ? '30 trange modstået' : '30 cravings resisted',
+          fullDesc: isDa
+            ? '30 trange besejret med ro og overskud. Du lader ikke længere impulser styre dig.'
+            : '30 cravings defeated with calm focus. Impulses no longer dictate your choices.',
+          reqText: isDa ? 'Modstå 30 trange' : 'Resist 30 cravings',
+          current: metrics.cravingsResisted,
+          target: 30,
+          progressLabel: `${Math.min(metrics.cravingsResisted, 30)} / 30`
+        },
+        {
+          id: 'w_50',
+          category: 'willpower',
+          icon: '🦾',
+          title: isDa ? 'Ubrydelig' : 'Unbreakable',
+          shortDesc: isDa ? '50 trange modstået' : '50 cravings resisted',
+          fullDesc: isDa
+            ? '50 trange modstået! Din mentale styrke er i en liga helt for sig selv.'
+            : '50 cravings resisted! Your mental fortitude is in a league of its own.',
+          reqText: isDa ? 'Modstå 50 trange' : 'Resist 50 cravings',
+          current: metrics.cravingsResisted,
+          target: 50,
+          progressLabel: `${Math.min(metrics.cravingsResisted, 50)} / 50`
+        },
+        {
+          id: 'w_breath',
+          category: 'willpower',
+          icon: '🌬️',
+          title: isDa ? 'Dyb indånding' : 'Deep Breather',
+          shortDesc: isDa ? '1 fuld 4-7-8 øvelse' : '1 full 4-7-8 breath cycle',
+          fullDesc: isDa
+            ? 'Du gennemførte en komplet 4-7-8 vejrtrækningscyklus i Trang-hjælp (SOS) og beroligede nervesystemet.'
+            : 'You completed a full 4-7-8 breathing cycle in Craving SOS and calmed your nervous system.',
+          reqText: isDa ? 'Gennemfør 1 fuld 4-7-8 vejrtrækningscyklus i SOS' : 'Complete 1 full 4-7-8 breathing cycle in SOS',
+          current: metrics.breathCyclesCompleted,
+          target: 1,
+          progressLabel: `${Math.min(metrics.breathCyclesCompleted, 1)} / 1`
+        }
+      ];
+
+      return rawBadges.map((b) => {
+        const pct = Math.min(100, Math.max(0, (b.current / b.target) * 100));
+        return {
+          ...b,
+          pct,
+          unlocked: b.current >= b.target
+        };
+      });
+    }
+
+    function getCategoryLabel(cat) {
+      const t = i18n[currentLang];
+      if (cat === 'time') return t.badgeCatTime;
+      if (cat === 'savings') return t.badgeCatSavings;
+      if (cat === 'avoided') return t.badgeCatAvoided;
+      if (cat === 'willpower') return t.badgeCatWillpower;
+      return t.badgeCatAll;
+    }
+
+    // =========================================================================
     // FREQUENCY CONVERSION HELPERS
     // =========================================================================
     function getDailyMultiplier(freq) {
@@ -1352,7 +1929,7 @@
       return t.freqUnitDay;
     }
 
-    // Migrate legacy profiles seamlessly if stored before frequency selector update
+    // Migrate legacy profiles seamlessly if stored before updates
     function normalizeProfile(raw) {
       if (!raw) return null;
       const p = { ...raw };
@@ -1367,6 +1944,8 @@
       }
       if (p.cigQty === undefined) p.cigQty = p.cigsPerDay || 15;
       if (p.puffQty === undefined) p.puffQty = p.puffsPerWeek || 3;
+      if (p.breathCyclesCompleted === undefined) p.breathCyclesCompleted = 0;
+      if (!Array.isArray(p.unlockedBadgeIds)) p.unlockedBadgeIds = null;
       return p;
     }
 
@@ -1481,6 +2060,13 @@
       setText('health-section-sub', t.healthSectionSub);
       setText('badges-section-title', t.badgesSectionTitle);
       setText('badges-section-sub', t.badgesSectionSub);
+      setText('badge-cat-all', t.badgeCatAll);
+      setText('badge-cat-time', t.badgeCatTime);
+      setText('badge-cat-savings', t.badgeCatSavings);
+      setText('badge-cat-avoided', t.badgeCatAvoided);
+      setText('badge-cat-willpower', t.badgeCatWillpower);
+      setText('bd-req-label', t.bdReqLabel);
+      setText('bd-close-btn', t.bdCloseBtn);
       setText('footer-text', t.footerText);
 
       // SOS Modal
@@ -1672,7 +2258,9 @@
         puffQty: Math.max(0.1, parseFloat(document.getElementById('onb-puff-qty').value) || 3),
         puffPrice: Math.max(0.1, parseFloat(document.getElementById('onb-puff-price').value) || 75),
         puffsPerUnit: Math.max(1, parseFloat(document.getElementById('onb-puffs-per-unit').value) || 600),
-        cravingsResisted: 0
+        cravingsResisted: 0,
+        breathCyclesCompleted: 0,
+        unlockedBadgeIds: null
       };
 
       saveProfile();
@@ -1699,15 +2287,55 @@
       dashboardInterval = setInterval(updateDashboard, 1000);
     }
 
-    function updateDashboard() {
-      if (!userProfile) return;
-      const t = i18n[currentLang];
+    function computeCurrentMetrics() {
       const now = new Date();
       const quitDate = new Date(userProfile.quitDate);
       const diffMs = now.getTime() - quitDate.getTime();
       const isFuture = diffMs < 0;
       const absSeconds = Math.floor(Math.abs(diffMs) / 1000);
       const elapsedSeconds = Math.max(0, diffMs / 1000);
+
+      const mult = getDailyMultiplier(userProfile.frequency || 'day');
+      let moneySaved = 0;
+      let monthlyRate = 0;
+      let avoidedCount = 0;
+      let subAvoidedCount = 0;
+
+      if (userProfile.type === 'cigarettes') {
+        const dailyCigs = (userProfile.cigQty || 15) * mult;
+        const cigsPerSec = dailyCigs / 86400;
+        const costPerCig = userProfile.packPrice / userProfile.cigsPerPack;
+        avoidedCount = elapsedSeconds * cigsPerSec;
+        moneySaved = avoidedCount * costPerCig;
+        monthlyRate = dailyCigs * 30.4375 * costPerCig;
+        subAvoidedCount = avoidedCount / userProfile.cigsPerPack; // packs
+      } else {
+        const dailyUnits = (userProfile.puffQty || 3) * mult;
+        const unitsPerSec = dailyUnits / 86400;
+        subAvoidedCount = elapsedSeconds * unitsPerSec; // units
+        avoidedCount = subAvoidedCount * userProfile.puffsPerUnit; // puffs
+        moneySaved = subAvoidedCount * userProfile.puffPrice;
+        monthlyRate = dailyUnits * 30.4375 * userProfile.puffPrice;
+      }
+
+      return {
+        quitDate,
+        isFuture,
+        absSeconds,
+        elapsedSeconds,
+        moneySaved,
+        monthlyRate,
+        avoidedCount,
+        subAvoidedCount,
+        cravingsResisted: userProfile.cravingsResisted || 0,
+        breathCyclesCompleted: userProfile.breathCyclesCompleted || 0
+      };
+    }
+
+    function updateDashboard() {
+      if (!userProfile) return;
+      const t = i18n[currentLang];
+      const metrics = computeCurrentMetrics();
 
       // Header Badge & Icon
       const modeIconEl = document.getElementById('dash-mode-icon');
@@ -1719,7 +2347,7 @@
         modeIconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="16" rx="2"/><path d="M10 6V3h4v3"/><path d="M12 11v4"/><circle cx="12" cy="18" r="1"/></svg>`;
       }
 
-      const formattedDate = quitDate.toLocaleDateString(currentLang === 'da' ? 'da-DK' : 'en-US', {
+      const formattedDate = metrics.quitDate.toLocaleDateString(currentLang === 'da' ? 'da-DK' : 'en-US', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -1727,60 +2355,44 @@
         minute: '2-digit'
       });
       setText('dash-since-text', `${t.sincePrefix} ${formattedDate}`);
-      setText('dash-greeting', isFuture ? t.greetingFuture : t.greetingDefault);
-      setText('timer-heading', isFuture ? t.timerHeadingFuture : t.timerHeading);
+      setText('dash-greeting', metrics.isFuture ? t.greetingFuture : t.greetingDefault);
+      setText('timer-heading', metrics.isFuture ? t.timerHeadingFuture : t.timerHeading);
 
       // Breakdown Days, Hours, Minutes, Seconds
-      const days = Math.floor(absSeconds / 86400);
-      const hours = Math.floor((absSeconds % 86400) / 3600);
-      const minutes = Math.floor((absSeconds % 3600) / 60);
-      const seconds = absSeconds % 60;
+      const days = Math.floor(metrics.absSeconds / 86400);
+      const hours = Math.floor((metrics.absSeconds % 86400) / 3600);
+      const minutes = Math.floor((metrics.absSeconds % 3600) / 60);
+      const seconds = metrics.absSeconds % 60;
 
       setText('time-days', days.toString());
       setText('time-hours', String(hours).padStart(2, '0'));
       setText('time-minutes', String(minutes).padStart(2, '0'));
       setText('time-seconds', String(seconds).padStart(2, '0'));
 
-      // Financial & Consumption Calculations using chosen frequency
-      const mult = getDailyMultiplier(userProfile.frequency || 'day');
-      let moneySaved = 0;
-      let monthlyRate = 0;
-      let avoidedCount = 0;
-
       if (userProfile.type === 'cigarettes') {
-        const dailyCigs = (userProfile.cigQty || 15) * mult;
-        const cigsPerSec = dailyCigs / 86400;
-        const costPerCig = userProfile.packPrice / userProfile.cigsPerPack;
-        avoidedCount = elapsedSeconds * cigsPerSec;
-        moneySaved = avoidedCount * costPerCig;
-        monthlyRate = dailyCigs * 30.4375 * costPerCig;
-
-        const packsAvoided = avoidedCount / userProfile.cigsPerPack;
         setText('stat-avoided-title', t.statAvoidedTitleCig);
-        setText('stat-avoided-value', Math.floor(avoidedCount).toLocaleString(currentLang === 'da' ? 'da-DK' : 'en-US'));
-        setText('stat-avoided-sub', t.statAvoidedSubCig(packsAvoided.toFixed(1)));
+        setText('stat-avoided-value', Math.floor(metrics.avoidedCount).toLocaleString(currentLang === 'da' ? 'da-DK' : 'en-US'));
+        setText('stat-avoided-sub', t.statAvoidedSubCig(metrics.subAvoidedCount.toFixed(1)));
       } else {
-        const dailyUnits = (userProfile.puffQty || 3) * mult;
-        const unitsPerSec = dailyUnits / 86400;
-        const unitsAvoided = elapsedSeconds * unitsPerSec;
-        avoidedCount = unitsAvoided * userProfile.puffsPerUnit;
-        moneySaved = unitsAvoided * userProfile.puffPrice;
-        monthlyRate = dailyUnits * 30.4375 * userProfile.puffPrice;
-
         setText('stat-avoided-title', t.statAvoidedTitlePuff);
-        setText('stat-avoided-value', Math.floor(avoidedCount).toLocaleString(currentLang === 'da' ? 'da-DK' : 'en-US'));
-        setText('stat-avoided-sub', t.statAvoidedSubPuff(unitsAvoided.toFixed(1)));
+        setText('stat-avoided-value', Math.floor(metrics.avoidedCount).toLocaleString(currentLang === 'da' ? 'da-DK' : 'en-US'));
+        setText('stat-avoided-sub', t.statAvoidedSubPuff(metrics.subAvoidedCount.toFixed(1)));
       }
 
-      setText('stat-money-value', formatCurrency(moneySaved, userProfile.currency));
-      setText('stat-money-sub', t.statMoneySubMonthly(formatCurrency(monthlyRate, userProfile.currency)));
-      setText('stat-cravings-value', (userProfile.cravingsResisted || 0).toString());
+      setText('stat-money-value', formatCurrency(metrics.moneySaved, userProfile.currency));
+      setText('stat-money-sub', t.statMoneySubMonthly(formatCurrency(metrics.monthlyRate, userProfile.currency)));
+      setText('stat-cravings-value', metrics.cravingsResisted.toString());
 
       // Render Health Recovery Timeline & Next Milestone Preview
-      renderHealthTimeline(elapsedSeconds);
+      renderHealthTimeline(metrics.elapsedSeconds);
 
-      // Render Achievements
-      renderAchievements(elapsedSeconds, Math.floor(avoidedCount), userProfile.cravingsResisted || 0);
+      // Render Expanded Achievements & Check Newly Unlocked Badges
+      renderAchievements(metrics);
+
+      // Refresh open badge detail modal if active
+      if (activeDetailBadgeId) {
+        renderBadgeDetailModal(activeDetailBadgeId, metrics);
+      }
     }
 
     function renderHealthTimeline(elapsedSeconds) {
@@ -1833,42 +2445,181 @@
       }
     }
 
-    function renderAchievements(elapsedSeconds, avoidedCount, cravingsResisted) {
+    function setBadgeCategory(cat) {
+      activeBadgeCategory = cat;
+      const categories = ['all', 'time', 'savings', 'avoided', 'willpower'];
+      categories.forEach((c) => {
+        const btn = document.getElementById(`badge-cat-${c}`);
+        if (!btn) return;
+        if (c === cat) {
+          btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200/70';
+        }
+      });
+      if (userProfile) {
+        renderAchievements(computeCurrentMetrics());
+      }
+    }
+
+    function renderAchievements(metrics) {
       const t = i18n[currentLang];
-      const gridEl = document.getElementById('badges-grid');
+      const badges = getBadgeDefinitions(metrics);
+      const unlockedBadges = badges.filter((b) => b.unlocked);
+      const unlockedIds = unlockedBadges.map((b) => b.id);
 
-      const unlockMap = {
-        b24h: elapsedSeconds >= 86400,
-        b3d: elapsedSeconds >= 3 * 86400,
-        b1w: elapsedSeconds >= 7 * 86400,
-        b2w: elapsedSeconds >= 14 * 86400,
-        b1m: elapsedSeconds >= 30 * 86400,
-        b100: avoidedCount >= 100,
-        bcrave1: cravingsResisted >= 1,
-        bcrave5: cravingsResisted >= 5
-      };
+      // Persist & trigger one-time toast when a new badge unlocks during a live session
+      if (!Array.isArray(userProfile.unlockedBadgeIds)) {
+        userProfile.unlockedBadgeIds = unlockedIds;
+        saveProfile();
+      } else {
+        const newlyUnlocked = unlockedBadges.filter((b) => !userProfile.unlockedBadgeIds.includes(b.id));
+        if (newlyUnlocked.length > 0) {
+          userProfile.unlockedBadgeIds = Array.from(new Set([...userProfile.unlockedBadgeIds, ...unlockedIds]));
+          saveProfile();
+          const firstNew = newlyUnlocked[0];
+          showToast(t.toastBadgeUnlocked(firstNew.icon, firstNew.title));
+        }
+      }
 
-      let unlockedCount = 0;
+      // Update overall badge count & completion bar
+      const totalCount = badges.length;
+      const unlockedCount = unlockedBadges.length;
+      const overallPct = Math.round((unlockedCount / totalCount) * 100);
+      setText('badges-count-pill', t.badgesUnlockedPill(unlockedCount, totalCount));
+      const overallBar = document.getElementById('badges-overall-bar');
+      if (overallBar) overallBar.style.width = `${overallPct}%`;
 
-      const html = t.badges.map((b) => {
-        const unlocked = !!unlockMap[b.id];
-        if (unlocked) unlockedCount++;
-
-        return `
-          <div class="p-3 sm:p-3.5 rounded-2xl border text-center flex flex-col items-center justify-center transition min-w-0 ${
-            unlocked
-              ? 'bg-gradient-to-b from-emerald-50/90 to-white border-emerald-300/80 shadow-sm'
-              : 'bg-slate-50/60 border-slate-200/60 opacity-55 grayscale'
-          }">
-            <div class="text-2xl sm:text-3xl mb-1.5 ${unlocked ? 'animate-float' : ''}">${b.icon}</div>
-            <div class="text-xs font-bold text-slate-900 leading-snug break-words w-full">${b.title}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5 leading-tight break-words w-full">${b.desc}</div>
+      // Find closest locked badge for the "Next Up" spotlight card
+      const lockedBadges = badges.filter((b) => !b.unlocked);
+      const spotlightEl = document.getElementById('badge-next-spotlight');
+      if (lockedBadges.length > 0) {
+        lockedBadges.sort((a, b) => b.pct - a.pct);
+        const nextB = lockedBadges[0];
+        spotlightEl.innerHTML = `
+          <div onclick="openBadgeDetailModal('${nextB.id}')" class="cursor-pointer flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-white border border-emerald-200/80 flex items-center justify-center text-2xl shrink-0 shadow-xs">
+              ${nextB.icon}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 truncate">${t.badgeNextUpLabel}</span>
+                <span class="text-xs font-extrabold text-emerald-800 tabular-nums shrink-0">${Math.floor(nextB.pct)}%</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${nextB.title}</div>
+              <div class="w-full h-1.5 rounded-full bg-emerald-200/70 overflow-hidden mt-1.5">
+                <div class="h-full rounded-full bg-emerald-600 transition-all duration-700" style="width: ${nextB.pct.toFixed(1)}%"></div>
+              </div>
+            </div>
           </div>
         `;
-      }).join('');
+      } else {
+        spotlightEl.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl shrink-0">
+              👑
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-900 truncate">${t.badgeAllUnlockedTitle}</div>
+              <div class="text-xs text-emerald-700 leading-snug break-words">${t.badgeAllUnlockedDesc}</div>
+            </div>
+          </div>
+        `;
+      }
 
-      gridEl.innerHTML = html;
-      setText('badges-count-pill', `${unlockedCount} / ${t.badges.length}`);
+      // Filter badges by active category
+      const filteredBadges = activeBadgeCategory === 'all'
+        ? badges
+        : badges.filter((b) => b.category === activeBadgeCategory);
+
+      const gridEl = document.getElementById('badges-grid');
+      gridEl.innerHTML = filteredBadges.map((b) => {
+        if (b.unlocked) {
+          return `
+            <button
+              type="button"
+              onclick="openBadgeDetailModal('${b.id}')"
+              class="group relative p-3 rounded-2xl border border-emerald-300/90 bg-gradient-to-b from-emerald-50/90 to-white shadow-xs hover:shadow-md hover:border-emerald-400 text-center flex flex-col items-center justify-between transition active:scale-[0.98] min-w-0"
+            >
+              <span class="absolute top-2 right-2 w-4 h-4 rounded-full bg-emerald-600 text-white flex items-center justify-center">
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <div class="text-2xl sm:text-3xl mb-1.5 mt-0.5 animate-float">${b.icon}</div>
+              <div class="w-full min-w-0">
+                <div class="text-xs font-bold text-slate-900 leading-tight break-words">${b.title}</div>
+                <div class="text-[10px] sm:text-[11px] text-emerald-700 font-medium mt-0.5 leading-tight break-words">${b.shortDesc}</div>
+              </div>
+            </button>
+          `;
+        } else {
+          return `
+            <button
+              type="button"
+              onclick="openBadgeDetailModal('${b.id}')"
+              class="group relative p-3 rounded-2xl border border-slate-200/80 bg-slate-50/75 hover:bg-slate-100/80 text-center flex flex-col items-center justify-between transition active:scale-[0.98] min-w-0"
+            >
+              <span class="absolute top-2 right-2 text-[10px] font-bold text-slate-400 tabular-nums">${Math.floor(b.pct)}%</span>
+              <div class="text-2xl sm:text-3xl mb-1.5 mt-0.5 opacity-45 grayscale">${b.icon}</div>
+              <div class="w-full min-w-0">
+                <div class="text-xs font-bold text-slate-600 leading-tight break-words">${b.title}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 leading-tight break-words mb-2">${b.shortDesc}</div>
+                <div class="w-full h-1 rounded-full bg-slate-200 overflow-hidden">
+                  <div class="h-full rounded-full bg-teal-500/80 transition-all duration-700" style="width: ${b.pct.toFixed(1)}%"></div>
+                </div>
+              </div>
+            </button>
+          `;
+        }
+      }).join('');
+    }
+
+    // =========================================================================
+    // BADGE DETAIL MODAL
+    // =========================================================================
+    function openBadgeDetailModal(badgeId) {
+      if (!userProfile) return;
+      activeDetailBadgeId = badgeId;
+      renderBadgeDetailModal(badgeId, computeCurrentMetrics());
+      document.getElementById('badge-detail-modal').classList.remove('hidden');
+    }
+
+    function closeBadgeDetailModal() {
+      activeDetailBadgeId = null;
+      document.getElementById('badge-detail-modal').classList.add('hidden');
+    }
+
+    function renderBadgeDetailModal(badgeId, metrics) {
+      const t = i18n[currentLang];
+      const badges = getBadgeDefinitions(metrics);
+      const badge = badges.find((b) => b.id === badgeId);
+      if (!badge) return;
+
+      setText('bd-category-pill', getCategoryLabel(badge.category));
+      setText('bd-title', badge.title);
+      setText('bd-desc', badge.fullDesc);
+      setText('bd-req-text', badge.reqText);
+      setText('bd-pct-text', `${Math.floor(badge.pct)}%`);
+      setText('bd-progress-values', badge.progressLabel);
+
+      const iconWrap = document.getElementById('bd-icon-wrap');
+      iconWrap.textContent = badge.icon;
+
+      const statusBadge = document.getElementById('bd-status-badge');
+      const progressBar = document.getElementById('bd-progress-bar');
+
+      if (badge.unlocked) {
+        iconWrap.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-3xl mx-auto mb-4 flex items-center justify-center text-4xl sm:text-5xl bg-gradient-to-b from-emerald-50 to-teal-50 border-2 border-emerald-300 shadow-sm';
+        statusBadge.textContent = t.bdUnlocked;
+        statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+        progressBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-500';
+      } else {
+        iconWrap.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-3xl mx-auto mb-4 flex items-center justify-center text-4xl sm:text-5xl bg-slate-100 border border-slate-200 grayscale opacity-65';
+        statusBadge.textContent = t.bdLocked;
+        statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+        progressBar.className = 'h-full rounded-full bg-teal-500 transition-all duration-500';
+      }
+
+      progressBar.style.width = `${badge.pct.toFixed(1)}%`;
     }
 
     function incrementCravings() {
@@ -1952,7 +2703,16 @@
           circle.style.backgroundColor = 'rgba(5, 150, 105, 0.85)';
         }
 
-        cycleSec = (cycleSec + 1) % 19;
+        cycleSec++;
+        if (cycleSec >= 19) {
+          cycleSec = 0;
+          // Completed a full 19-second 4-7-8 breathing cycle
+          if (userProfile) {
+            userProfile.breathCyclesCompleted = (userProfile.breathCyclesCompleted || 0) + 1;
+            saveProfile();
+            updateDashboard();
+          }
+        }
       }
 
       tickBreath();
