@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="da" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stop Rygning — Smoke & Vape Free Companion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#f4f7f5',
+              100: '#e3ebe6',
+              200: '#c7d7cd',
+              300: '#9ebaa9',
+              400: '#729882',
+              500: '#537c65',
+              600: '#406250',
+              700: '#354f41',
+              800: '#2c4036',
+              900: '#25352d',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f6f8f7;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Breathing circle smooth transition */
+    #breath-circle {
+      transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1), background-color 1s ease, box-shadow 1s ease;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-sm">
+          <!-- Leaf / Fresh Air SVG -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-slate-800 block leading-none">Stop Rygning</span>
+          <span id="nav-subtitle" class="text-[11px] font-medium text-emerald-700 tracking-wide">Frihed &amp; Sundhed</span>
+        </div>
+      </div>
+
+      <!-- Controls: Language Switcher & Settings -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Quick Language Toggle -->
+        <button
+          id="nav-lang-toggle"
+          type="button"
+          onclick="toggleLanguage()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition active:scale-95 border border-slate-200/70"
+          aria-label="Switch Language"
+        >
+          <span id="nav-lang-flag" class="text-sm leading-none">🇩🇰</span>
+          <span id="nav-lang-label">Dansk</span>
+        </button>
+
+        <!-- Settings Trigger (Visible once profile exists) -->
+        <button
+          id="nav-settings-btn"
+          type="button"
+          onclick="openSettingsModal()"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition active:scale-95 border border-emerald-200/70"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span id="nav-settings-text" class="hidden sm:inline">Indstillinger</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- 1. ONBOARDING / SETUP VIEW (Shown when user has no saved profile yet) -->
+    <!-- ===================================================================== -->
+    <section id="onboarding-view" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-9">
+        <!-- Step Indicator -->
+        <div class="flex items-center justify-between mb-6">
+          <span id="onb-step-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+            Trin 1 af 2
+          </span>
+          <div class="flex gap-1.5">
+            <span id="step-dot-1" class="w-8 h-1.5 rounded-full bg-emerald-600 transition-all"></span>
+            <span id="step-dot-2" class="w-8 h-1.5 rounded-full bg-slate-200 transition-all"></span>
+          </div>
+        </div>
+
+        <!-- STEP 1: Choose Cigarettes vs PuffBars / E-Cigarettes -->
+        <div id="onboarding-step-1">
+          <h1 id="onb-title-1" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-2">
+            Hvad vil du stoppe med?
+          </h1>
+          <p id="onb-desc-1" class="text-slate-600 text-sm sm:text-base mb-7">
+            Vælg det produkt du ønsker at lægge på hylden. Vi tilpasser dine beregninger, sundhedsmål og råd derefter.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+            <!-- Option A: Cigarettes -->
+            <button
+              type="button"
+              id="card-type-cigarettes"
+              onclick="selectQuitType('cigarettes')"
+              class="group text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50/50 hover:bg-emerald-50/40 transition-all focus:outline-none relative"
+            >
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                <!-- Cigarette SVG Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 12H2v4h16"/>
+                  <path d="M22 12v4"/>
+                  <path d="M7 12v4"/>
+                  <path d="M18 8c0-2.5-2-2.5-2-5"/>
+                  <path d="M22 8c0-2.5-2-2.5-2-5"/>
+                </svg>
+              </div>
+              <h3 id="type-cig-title" class="font-bold text-lg text-slate-900 mb-1">Cigaretter</h3>
+              <p id="type-cig-desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                Traditionelle cigaretter eller rulletobak. Følg antal sparede cigaretter og pakker.
+              </p>
+              <div id="check-cigarettes" class="hidden absolute top-4 right-4 w-6 h-6 rounded-full bg-emerald-600 text-white items-center justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+            </button>
+
+            <!-- Option B: PuffBars / E-Cigarettes -->
+            <button
+              type="button"
+              id="card-type-puffbars"
+              onclick="selectQuitType('puffbars')"
+              class="group text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-slate-50/50 hover:bg-emerald-50/40 transition-all focus:outline-none relative"
+            >
+              <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                <!-- Vape / PuffBar SVG Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="8" y="6" width="8" height="16" rx="2"/>
+                  <path d="M10 6V3h4v3"/>
+                  <path d="M12 11v4"/>
+                  <circle cx="12" cy="18" r="1"/>
+                </svg>
+              </div>
+              <h3 id="type-puff-title" class="font-bold text-lg text-slate-900 mb-1">Puff Bars / E-cigaretter</h3>
+              <p id="type-puff-desc" class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                Engangs-vapes, Puff Bars eller pods. Følg undgåede sug (puffs) og enheder.
+              </p>
+              <div id="check-puffbars" class="hidden absolute top-4 right-4 w-6 h-6 rounded-full bg-emerald-600 text-white items-center justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="goToStep2()"
+            id="onb-next-btn"
+            class="w-full py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span id="onb-next-text">Fortsæt</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- STEP 2: Baseline Habits & Quit Date -->
+        <form id="onboarding-step-2" class="hidden space-y-5" onsubmit="handleOnboardingSubmit(event)">
+          <div>
+            <h2 id="onb-title-2" class="text-2xl font-extrabold text-slate-900 tracking-tight mb-1">
+              Dine nuværende vaner
+            </h2>
+            <p id="onb-desc-2" class="text-slate-600 text-sm">
+              Indtast dine tal, så vi kan udregne dine besparelser og fremskridt helt præcist.
+            </p>
+          </div>
+
+          <!-- Quit Date & Time -->
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+            <div class="flex items-center justify-between mb-2">
+              <label for="onb-quit-date" id="lbl-quit-date" class="block text-sm font-semibold text-slate-800">
+                Hvornår stoppede du (eller starter du)?
+              </label>
+              <button
+                type="button"
+                onclick="setNowInput('onb-quit-date')"
+                id="btn-now-onb"
+                class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition"
+              >
+                Lige nu
+              </button>
+            </div>
+            <input
+              type="datetime-local"
+              id="onb-quit-date"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+            />
+          </div>
+
+          <!-- Currency Selector -->
+          <div>
+            <label for="onb-currency" id="lbl-currency" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Valuta
+            </label>
+            <select
+              id="onb-currency"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+            >
+              <option value="DKK">DKK (kr.)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="USD">USD ($)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+
+          <!-- Cigarettes Specific Fields -->
+          <div id="onb-cig-fields" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="onb-cigs-per-day" id="lbl-cigs-per-day" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Cigaretter om dagen
+                </label>
+                <input
+                  type="number"
+                  id="onb-cigs-per-day"
+                  min="1"
+                  max="120"
+                  value="15"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+              <div>
+                <label for="onb-pack-price" id="lbl-pack-price" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Pris pr. pakke
+                </label>
+                <input
+                  type="number"
+                  id="onb-pack-price"
+                  min="1"
+                  step="0.5"
+                  value="60"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="onb-cigs-per-pack" id="lbl-cigs-per-pack" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Cigaretter i en pakke
+              </label>
+              <input
+                type="number"
+                id="onb-cigs-per-pack"
+                min="1"
+                max="100"
+                value="20"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- PuffBars Specific Fields -->
+          <div id="onb-puff-fields" class="hidden space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="onb-puffs-per-week" id="lbl-puffs-per-week" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Puff Bars / pods pr. uge
+                </label>
+                <input
+                  type="number"
+                  id="onb-puffs-per-week"
+                  min="0.5"
+                  max="100"
+                  step="0.5"
+                  value="3"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+              <div>
+                <label for="onb-puff-price" id="lbl-puff-price" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Pris pr. Puff Bar / pod
+                </label>
+                <input
+                  type="number"
+                  id="onb-puff-price"
+                  min="1"
+                  step="0.5"
+                  value="75"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="onb-puffs-per-unit" id="lbl-puffs-per-unit" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Anslået antal sug (puffs) pr. enhed
+              </label>
+              <input
+                type="number"
+                id="onb-puffs-per-unit"
+                min="50"
+                max="30000"
+                step="50"
+                value="600"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center gap-3 pt-2">
+            <button
+              type="button"
+              onclick="goToStep1()"
+              id="onb-back-btn"
+              class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+            >
+              Tilbage
+            </button>
+            <button
+              type="submit"
+              id="onb-start-btn"
+              class="flex-1 py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-base shadow-sm transition active:scale-[0.99]"
+            >
+              Start min rejse
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MAIN DASHBOARD VIEW (Shown once user profile is configured)        -->
+    <!-- ===================================================================== -->
+    <section id="dashboard-view" class="hidden space-y-6 sm:space-y-8">
+
+      <!-- Top Banner: Quit Type Badge & Craving SOS Trigger -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center gap-3.5">
+          <div id="dash-mode-icon" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <!-- Dynamically updated icon -->
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="dash-mode-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                Røgfri
+              </span>
+              <span id="dash-since-text" class="text-xs text-slate-500 font-medium">
+                Siden ...
+              </span>
+            </div>
+            <h1 id="dash-greeting" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+              Hvert minut tæller. Bliv ved!
+            </h1>
+          </div>
+        </div>
+
+        <!-- Prominent Craving SOS Button -->
+        <button
+          type="button"
+          onclick="openSosModal()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition transform hover:-translate-y-0.5 active:scale-95"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          </svg>
+          <span id="btn-sos-label">Trang-hjælp (SOS)</span>
+        </button>
+      </div>
+
+      <!-- Hero Live Timer Card -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-teal-800 to-sage-900 text-white p-6 sm:p-8 shadow-lg">
+        <!-- Decorative subtle background circles -->
+        <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-emerald-500/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-teal-400/15 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-5">
+            <span id="timer-heading" class="text-xs sm:text-sm font-semibold uppercase tracking-widest text-emerald-200">
+              Tid uden nikotin
+            </span>
+            <span id="timer-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-emerald-100 backdrop-blur-sm">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span id="timer-live-word">Live</span>
+            </span>
+          </div>
+
+          <!-- 4-Column Counter Grid -->
+          <div class="grid grid-cols-4 gap-2.5 sm:gap-4 text-center">
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/10">
+              <div id="time-days" class="text-2xl sm:text-5xl font-extrabold tracking-tight tabular-nums">0</div>
+              <div id="lbl-days" class="text-[11px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wider mt-1">Dage</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/10">
+              <div id="time-hours" class="text-2xl sm:text-5xl font-extrabold tracking-tight tabular-nums">00</div>
+              <div id="lbl-hours" class="text-[11px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wider mt-1">Timer</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/10">
+              <div id="time-minutes" class="text-2xl sm:text-5xl font-extrabold tracking-tight tabular-nums">00</div>
+              <div id="lbl-minutes" class="text-[11px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wider mt-1">Minutter</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-3 sm:p-5 border border-white/10">
+              <div id="time-seconds" class="text-2xl sm:text-5xl font-extrabold tracking-tight tabular-nums text-emerald-300">00</div>
+              <div id="lbl-seconds" class="text-[11px] sm:text-xs font-medium text-emerald-200 uppercase tracking-wider mt-1">Sekunder</div>
+            </div>
+          </div>
+
+          <!-- Encouraging Milestone Preview Bar -->
+          <div class="mt-6 pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-emerald-100">
+            <span id="next-milestone-label" class="font-medium">Næste sundhedsmilepæl: ...</span>
+            <span id="next-milestone-pct" class="font-bold text-emerald-300">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Progress Metric Cards (3 Columns) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Card 1: Money Saved -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span id="stat-money-title" class="text-sm font-semibold text-slate-500">Penge sparet</span>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div id="stat-money-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight">0,00 kr.</div>
+            <p id="stat-money-sub" class="text-xs text-slate-500 mt-1">~0 kr. sparet pr. måned</p>
+          </div>
+        </div>
+
+        <!-- Card 2: Units Avoided (Cigarettes OR PuffBars & Puffs) -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span id="stat-avoided-title" class="text-sm font-semibold text-slate-500">Cigaretter undgået</span>
+            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div id="stat-avoided-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight">0</div>
+            <p id="stat-avoided-sub" class="text-xs text-slate-500 mt-1">0 pakker undgået</p>
+          </div>
+        </div>
+
+        <!-- Card 3: Cravings Resisted -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-3">
+            <span id="stat-cravings-title" class="text-sm font-semibold text-slate-500">Trang modstået</span>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <div id="stat-cravings-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight">0</div>
+              <p id="stat-cravings-sub" class="text-xs text-slate-500 mt-1">Overvundne øjeblikke</p>
+            </div>
+            <button
+              type="button"
+              onclick="incrementCravings()"
+              id="btn-quick-craving"
+              class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition active:scale-95"
+            >
+              +1 Modstået
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-Column Layout: Health Recovery Timeline & Achievements -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Health Recovery Timeline (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 id="health-section-title" class="text-lg sm:text-xl font-bold text-slate-900">Din krops genopbygning</h2>
+              <p id="health-section-sub" class="text-xs sm:text-sm text-slate-500">Følg hvordan din krop heler time for time</p>
+            </div>
+            <span class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+              </svg>
+            </span>
+          </div>
+
+          <div id="health-milestones-list" class="space-y-4">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Achievements / Badges Grid (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h2 id="badges-section-title" class="text-lg sm:text-xl font-bold text-slate-900">Milepæle &amp; Trofæer</h2>
+              <p id="badges-section-sub" class="text-xs sm:text-sm text-slate-500">Lås op for mærker på din rejse</p>
+            </div>
+            <span id="badges-count-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+              0 / 8
+            </span>
+          </div>
+
+          <div id="badges-grid" class="grid grid-cols-2 gap-3 flex-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-400">
+    <p id="footer-text">Stop Rygning — Gemmes lokalt på din enhed. Gratis &amp; privat.</p>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: FIRST-TIME DEVICE LANGUAGE SELECTION                           -->
+  <!-- ======================================================================= -->
+  <div id="language-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center mx-auto mb-5 shadow-md">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Velkommen / Welcome</h2>
+      <p class="text-sm text-slate-500 mb-6">
+        Vælg dit foretrukne sprog på denne enhed.<br/>
+        Choose your preferred language on this device.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button
+          type="button"
+          onclick="chooseInitialLanguage('da')"
+          class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition active:scale-95 group"
+        >
+          <span class="text-3xl mb-1.5">🇩🇰</span>
+          <span class="font-bold text-slate-900 group-hover:text-emerald-800">Dansk</span>
+          <span class="text-xs text-slate-400">Fortsæt på dansk</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="chooseInitialLanguage('en')"
+          class="flex flex-col items-center justify-center p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition active:scale-95 group"
+        >
+          <span class="text-3xl mb-1.5">🇬🇧</span>
+          <span class="font-bold text-slate-900 group-hover:text-emerald-800">English</span>
+          <span class="text-xs text-slate-400">Continue in English</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: CRAVING SOS & 4-7-8 GUIDED BREATHING                           -->
+  <!-- ======================================================================= -->
+  <div id="sos-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+          </span>
+          <h3 id="sos-title" class="text-xl font-extrabold text-slate-900">Trang-hjælp (SOS)</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeSosModal()"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
+          aria-label="Close"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <p id="sos-intro" class="text-sm text-slate-600 mb-5">
+        En trang varer typisk kun 3–5 minutter. Træk vejret dybt med 4-7-8 øvelsen herunder, indtil bølgen lægger sig.
+      </p>
+
+      <!-- 4-7-8 Guided Breathing Visualizer -->
+      <div class="bg-gradient-to-b from-emerald-50/80 to-teal-50/60 rounded-2xl p-6 border border-emerald-200/70 flex flex-col items-center justify-center mb-5">
+        <div class="relative w-40 h-40 flex items-center justify-center mb-4">
+          <!-- Outer soft ring -->
+          <div class="absolute inset-0 rounded-full border-2 border-dashed border-emerald-300/70"></div>
+          <!-- Animated Breathing Circle -->
+          <div
+            id="breath-circle"
+            class="w-24 h-24 rounded-full bg-emerald-500/85 shadow-lg shadow-emerald-500/30 flex flex-col items-center justify-center text-white text-center p-2"
+            style="transform: scale(1);"
+          >
+            <span id="breath-phase-text" class="text-xs font-bold uppercase tracking-wider">Klar</span>
+            <span id="breath-timer-num" class="text-xl font-extrabold tabular-nums mt-0.5">4-7-8</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-toggle-breathing"
+          onclick="toggleBreathingExercise()"
+          class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm"
+        >
+          Start vejrtrækningsøvelse
+        </button>
+      </div>
+
+      <!-- Tailored Actionable Tip -->
+      <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-4 mb-6">
+        <div class="flex items-center justify-between mb-1.5">
+          <span id="sos-tip-badge" class="text-xs font-bold uppercase tracking-wider text-amber-800">Hurtigt råd</span>
+          <button
+            type="button"
+            onclick="cycleSosTip()"
+            id="btn-next-tip"
+            class="text-xs font-semibold text-amber-700 hover:text-amber-900 underline"
+          >
+            Nyt råd →
+          </button>
+        </div>
+        <p id="sos-tip-text" class="text-sm text-slate-800 font-medium leading-relaxed">
+          Drik et stort glas koldt vand langsomt gennem et sugerør for at erstatte hånd-til-mund vanen.
+        </p>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button
+          type="button"
+          onclick="beatCravingAndClose()"
+          id="btn-beat-craving"
+          class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center gap-2"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <span id="btn-beat-craving-text">Jeg modstod trangen!</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: SETTINGS & PROFILE EDITOR                                      -->
+  <!-- ======================================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="set-title" class="text-xl font-extrabold text-slate-900">Indstillinger</h3>
+        <button
+          type="button"
+          onclick="closeSettingsModal()"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
+          aria-label="Close"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="settings-form" onsubmit="handleSettingsSave(event)" class="space-y-4">
+        <!-- Switch Quit Type -->
+        <div>
+          <label id="set-lbl-type" class="block text-sm font-semibold text-slate-800 mb-1.5">Produkt</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="set-type-cigarettes"
+              onclick="setSettingsQuitType('cigarettes')"
+              class="py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition"
+            >
+              Cigaretter
+            </button>
+            <button
+              type="button"
+              id="set-type-puffbars"
+              onclick="setSettingsQuitType('puffbars')"
+              class="py-2.5 px-3 rounded-xl border-2 text-xs sm:text-sm font-bold transition"
+            >
+              Puff Bars / E-cig
+            </button>
+          </div>
+        </div>
+
+        <!-- Quit Date -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="set-quit-date" id="set-lbl-date" class="block text-sm font-semibold text-slate-800">Stopdato &amp; tidspunkt</label>
+            <button
+              type="button"
+              onclick="setNowInput('set-quit-date')"
+              id="btn-now-set"
+              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition"
+            >
+              Lige nu
+            </button>
+          </div>
+          <input
+            type="datetime-local"
+            id="set-quit-date"
+            required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+          />
+        </div>
+
+        <!-- Currency -->
+        <div>
+          <label for="set-currency" id="set-lbl-currency" class="block text-sm font-semibold text-slate-800 mb-1.5">Valuta</label>
+          <select
+            id="set-currency"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+          >
+            <option value="DKK">DKK (kr.)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+          </select>
+        </div>
+
+        <!-- Cigarettes Settings Fields -->
+        <div id="set-cig-fields" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="set-cigs-per-day" id="set-lbl-cigs-day" class="block text-xs font-semibold text-slate-700 mb-1">Cigaretter / dag</label>
+              <input type="number" id="set-cigs-per-day" min="1" max="120" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
+            </div>
+            <div>
+              <label for="set-pack-price" id="set-lbl-pack-price" class="block text-xs font-semibold text-slate-700 mb-1">Pris pr. pakke</label>
+              <input type="number" id="set-pack-price" min="1" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
+            </div>
+          </div>
+          <div>
+            <label for="set-cigs-per-pack" id="set-lbl-cigs-pack" class="block text-xs font-semibold text-slate-700 mb-1">Cigaretter pr. pakke</label>
+            <input type="number" id="set-cigs-per-pack" min="1" max="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
+          </div>
+        </div>
+
+        <!-- PuffBars Settings Fields -->
+        <div id="set-puff-fields" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="set-puffs-per-week" id="set-lbl-puffs-week" class="block text-xs font-semibold text-slate-700 mb-1">Puff Bars / uge</label>
+              <input type="number" id="set-puffs-per-week" min="0.5" max="100" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
+            </div>
+            <div>
+              <label for="set-puff-price" id="set-lbl-puff-price" class="block text-xs font-semibold text-slate-700 mb-1">Pris pr. Puff Bar</label>
+              <input type="number" id="set-puff-price" min="1" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
+            </div>
+          </div>
+          <div>
+            <label for="set-puffs-per-unit" id="set-lbl-puffs-unit" class="block text-xs font-semibold text-slate-700 mb-1">Sug (puffs) pr. enhed</label>
+            <input type="number" id="set-puffs-per-unit" min="50" max="30000" step="50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex flex-col gap-2.5">
+          <button
+            type="submit"
+            id="set-save-btn"
+            class="w-full py-3 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition"
+          >
+            Gem ændringer
+          </button>
+
+          <!-- Two-step Reset Data Button (No browser confirm()) -->
+          <button
+            type="button"
+            id="set-reset-btn"
+            onclick="handleResetClick()"
+            class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition"
+          >
+            Nulstil alle data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC & INTERNATIONALIZATION                                -->
+  <!-- ======================================================================= -->
+  <script>
+    // Storage Keys
+    const STORAGE_LANG_KEY = 'stop_rygning_lang';
+    const STORAGE_DATA_KEY = 'stop_rygning_profile_v1';
+
+    // Application State
+    let currentLang = 'da';
+    let selectedOnboardingType = 'cigarettes';
+    let settingsSelectedType = 'cigarettes';
+    let userProfile = null;
+    let dashboardInterval = null;
+    let resetConfirmPending = false;
+    let resetTimeout = null;
+
+    // Breathing Exercise State
+    let breathingActive = false;
+    let breathingTimerId = null;
+    let currentTipIndex = 0;
+
+    // Complete Bilingual Dictionary (Danish & English)
+    const i18n = {
+      da: {
+        navSubtitle: 'Frihed & Sundhed',
+        langLabel: 'Dansk',
+        langFlag: '🇩🇰',
+        settingsText: 'Indstillinger',
+        stepBadge1: 'Trin 1 af 2',
+        stepBadge2: 'Trin 2 af 2',
+        onbTitle1: 'Hvad vil du stoppe med?',
+        onbDesc1: 'Vælg det produkt du ønsker at lægge på hylden. Vi tilpasser dine beregninger, sundhedsmål og råd derefter.',
+        typeCigTitle: 'Cigaretter',
+        typeCigDesc: 'Traditionelle cigaretter eller rulletobak. Følg antal sparede cigaretter og pakker.',
+        typePuffTitle: 'Puff Bars / E-cigaretter',
+        typePuffDesc: 'Engangs-vapes, Puff Bars eller pods. Følg undgåede sug (puffs) og enheder.',
+        onbNextText: 'Fortsæt',
+        onbTitle2: 'Dine nuværende vaner',
+        onbDesc2: 'Indtast dine tal, så vi kan udregne dine besparelser og fremskridt helt præcist.',
+        lblQuitDate: 'Hvornår stoppede du (eller starter du)?',
+        btnNow: 'Lige nu',
+        lblCurrency: 'Valuta',
+        lblCigsPerDay: 'Cigaretter om dagen',
+        lblPackPrice: 'Pris pr. pakke',
+        lblCigsPerPack: 'Cigaretter i en pakke',
+        lblPuffsPerWeek: 'Puff Bars / pods pr. uge',
+        lblPuffPrice: 'Pris pr. Puff Bar / pod',
+        lblPuffsPerUnit: 'Anslået antal sug (puffs) pr. enhed',
+        onbBackBtn: 'Tilbage',
+        onbStartBtn: 'Start min rejse',
+        modeBadgeCig: 'Røgfri • Cigaretter',
+        modeBadgePuff: 'Vape-fri • Puff Bars',
+        sincePrefix: 'Siden',
+        greetingDefault: 'Hvert minut tæller. Du gør det fantastisk!',
+        greetingFuture: 'Din rejse starter snart. Gør dig klar!',
+        btnSosLabel: 'Trang-hjælp (SOS)',
+        timerHeading: 'Tid uden nikotin',
+        timerHeadingFuture: 'Nedtælling til rygestop',
+        timerLive: 'Live',
+        days: 'Dage',
+        hours: 'Timer',
+        minutes: 'Minutter',
+        seconds: 'Sekunder',
+        nextMilestonePrefix: 'Næste sundhedsmilepæl:',
+        allMilestonesDone: 'Alle primære milepæle opnået! Fantastisk arbejde!',
+        statMoneyTitle: 'Penge sparet',
+        statMoneySubMonthly: (amt) => `~${amt} sparet pr. måned`,
+        statAvoidedTitleCig: 'Cigaretter undgået',
+        statAvoidedSubCig: (packs) => `${packs} pakker undgået`,
+        statAvoidedTitlePuff: 'Sug (puffs) undgået',
+        statAvoidedSubPuff: (units) => `${units} Puff Bars / pods undgået`,
+        statCravingsTitle: 'Trang modstået',
+        statCravingsSub: 'Overvundne øjeblikke',
+        btnQuickCraving: '+1 Modstået',
+        healthSectionTitle: 'Din krops genopbygning',
+        healthSectionSub: 'Følg hvordan din krop heler time for time',
+        badgesSectionTitle: 'Milepæle & Trofæer',
+        badgesSectionSub: 'Lås op for mærker på din rejse',
+        footerText: 'Stop Rygning — Gemmes lokalt på din enhed. Gratis & privat.',
+        sosTitle: 'Trang-hjælp (SOS)',
+        sosIntro: 'En trang varer typisk kun 3–5 minutter. Træk vejret dybt med 4-7-8 øvelsen herunder, indtil bølgen lægger sig.',
+        breathReady: 'Klar',
+        breathInhale: 'Træk ind',
+        breathHold: 'Hold',
+        breathExhale: 'Pust ud',
+        btnStartBreath: 'Start vejrtrækningsøvelse',
+        btnStopBreath: 'Stop øvelse',
+        sosTipBadge: 'Hurtigt råd',
+        btnNextTip: 'Nyt råd →',
+        btnBeatCraving: 'Jeg modstod trangen!',
+        toastCravingBeaten: 'Stærkt gået! +1 trang modstået 🎉',
+        toastSettingsSaved: 'Dine indstillinger er gemt!',
+        toastLangChanged: 'Sprog skiftet til Dansk 🇩🇰',
+        setTitle: 'Indstillinger',
+        setLblType: 'Produkt',
+        setTypeCig: 'Cigaretter',
+        setTypePuff: 'Puff Bars / E-cig',
+        setLblDate: 'Stopdato & tidspunkt',
+        setLblCurrency: 'Valuta',
+        setLblCigsDay: 'Cigaretter / dag',
+        setLblPackPrice: 'Pris pr. pakke',
+        setLblCigsPack: 'Cigaretter pr. pakke',
+        setLblPuffsWeek: 'Puff Bars / uge',
+        setLblPuffPrice: 'Pris pr. Puff Bar',
+        setLblPuffsUnit: 'Sug (puffs) pr. enhed',
+        setSaveBtn: 'Gem ændringer',
+        setResetBtn: 'Nulstil alle data',
+        setResetConfirmBtn: 'Tryk igen for at bekræfte nulstilling',
+        milestones: [
+          {
+            id: 'm20m',
+            seconds: 20 * 60,
+            timeLabel: '20 min',
+            title: 'Puls og blodtryk normaliseres',
+            desc: 'Din hjerterytme falder til et mere roligt, naturligt niveau.'
+          },
+          {
+            id: 'm12h',
+            seconds: 12 * 3600,
+            timeLabel: '12 timer',
+            title: 'Iltindholdet i blodet genoprettes',
+            desc: 'Kulilten forlader kroppen, og dine organer får frisk ilt igen.'
+          },
+          {
+            id: 'm48h',
+            seconds: 48 * 3600,
+            timeLabel: '48 timer',
+            title: 'Nikotinen er ude af kroppen',
+            desc: 'Lugte- og smagssansen begynder at vende skarpt tilbage.'
+          },
+          {
+            id: 'm1w',
+            seconds: 7 * 86400,
+            timeLabel: '1 uge',
+            title: 'Lettere vejrtrækning',
+            desc: 'Luftvejene slapper af, og fysisk aktivitet føles mærkbart lettere.'
+          },
+          {
+            id: 'm1m',
+            seconds: 30 * 86400,
+            timeLabel: '1 måned',
+            title: 'Lungernes fimrehår vågner',
+            desc: 'Lungefunktionen forbedres, og hoste eller irritation aftager.'
+          },
+          {
+            id: 'm3m',
+            seconds: 90 * 86400,
+            timeLabel: '3 måneder',
+            title: 'Markant bedre blodomløb',
+            desc: 'Blodcirkulationen er væsentligt styrket i hele kroppen.'
+          },
+          {
+            id: 'm1y',
+            seconds: 365 * 86400,
+            timeLabel: '1 år',
+            title: 'Halveret risiko for hjertesygdom',
+            desc: 'Din risiko for hjerte-kar-sygdomme er nu halveret.'
+          }
+        ],
+        badges: [
+          { id: 'b24h', icon: '🌱', title: 'Første 24 timer', desc: '1 hel dag uden nikotin' },
+          { id: 'b3d', icon: '🔥', title: '72 timers muren', desc: '3 dage fri — det værste er ovre' },
+          { id: 'b1w', icon: '🛡️', title: '1 uge stærk', desc: '7 dage i træk' },
+          { id: 'b2w', icon: '🌿', title: '2 ugers frihed', desc: '14 dage med frisk luft' },
+          { id: 'b1m', icon: '🏆', title: '1 måneds mester', desc: '30 dage uden tilbagefald' },
+          { id: 'b100', icon: '💯', title: '100 undgået', desc: '100 cigaretter eller puffs sparet' },
+          { id: 'bcrave1', icon: '🧠', title: 'Viljestyrke', desc: 'Modstået din første trang' },
+          { id: 'bcrave5', icon: '💎', title: 'Ubrydelig', desc: 'Modstået 5 eller flere trange' }
+        ],
+        tipsCigarettes: [
+          'Drik et stort glas koldt vand langsomt for at dæmpe trangen og holde hænderne beskæftiget.',
+          'Gå en rask tur på 5 minutter — frisk luft nulstiller hjernens belønningssystem.',
+          'Tag sukkerfrit tyggegummi eller en stærk pastil for at give munden en ny smagsoplevelse.',
+          'Mærk efter: En rygetrang er blot en bølge, der topper efter 2 minutter og derefter forsvinder.',
+          'Børst tænder! Den friske mintsmag fjerner lysten til røg med det samme.'
+        ],
+        tipsPuffbars: [
+          'Drik koldt vand gennem et sugerør — det efterligner sugebevægelsen helt uden damp og nikotin.',
+          'Læg dine hænder om en varm kop te eller en stressbold for at bryde hånd-til-mund refleksen.',
+          'Tag sukkerfrit tyggegummi med stærk mynte eller frugt for at erstatte smagen fra en Puff Bar.',
+          'Husk at Puff Bars ofte giver hurtige nikotintoppe — efter 72 timer falder den fysiske trang markant.',
+          'Lav 10 dybe vejrtrækninger eller stræk kroppen i 2 minutter for at give hjernen et naturligt dopamin-boost.'
+        ]
+      },
+      en: {
+        navSubtitle: 'Smoke & Vape Free',
+        langLabel: 'English',
+        langFlag: '🇬🇧',
+        settingsText: 'Settings',
+        stepBadge1: 'Step 1 of 2',
+        stepBadge2: 'Step 2 of 2',
+        onbTitle1: 'What are you quitting?',
+        onbDesc1: 'Select the product you want to leave behind. We will tailor your savings, health milestones, and tips accordingly.',
+        typeCigTitle: 'Cigarettes',
+        typeCigDesc: 'Traditional cigarettes or rolling tobacco. Track cigarettes and packs avoided.',
+        typePuffTitle: 'PuffBars / E-Cigarettes',
+        typePuffDesc: 'Disposable vapes, PuffBars, or pods. Track puffs and devices avoided.',
+        onbNextText: 'Continue',
+        onbTitle2: 'Your baseline habits',
+        onbDesc2: 'Enter your numbers so we can calculate your savings and health progress accurately.',
+        lblQuitDate: 'When did you quit (or start)?',
+        btnNow: 'Right now',
+        lblCurrency: 'Currency',
+        lblCigsPerDay: 'Cigarettes per day',
+        lblPackPrice: 'Price per pack',
+        lblCigsPerPack: 'Cigarettes per pack',
+        lblPuffsPerWeek: 'PuffBars / pods per week',
+        lblPuffPrice: 'Price per PuffBar / pod',
+        lblPuffsPerUnit: 'Estimated puffs per device',
+        onbBackBtn: 'Back',
+        onbStartBtn: 'Start my journey',
+        modeBadgeCig: 'Smoke-Free • Cigarettes',
+        modeBadgePuff: 'Vape-Free • PuffBars',
+        sincePrefix: 'Since',
+        greetingDefault: 'Every minute counts. Keep going strong!',
+        greetingFuture: 'Your quit journey starts soon. Get ready!',
+        btnSosLabel: 'Craving SOS',
+        timerHeading: 'Time Nicotine-Free',
+        timerHeadingFuture: 'Countdown to Quit Time',
+        timerLive: 'Live',
+        days: 'Days',
+        hours: 'Hours',
+        minutes: 'Minutes',
+        seconds: 'Seconds',
+        nextMilestonePrefix: 'Next health milestone:',
+        allMilestonesDone: 'All primary milestones achieved! Incredible work!',
+        statMoneyTitle: 'Money Saved',
+        statMoneySubMonthly: (amt) => `~${amt} saved per month`,
+        statAvoidedTitleCig: 'Cigarettes Avoided',
+        statAvoidedSubCig: (packs) => `${packs} packs avoided`,
+        statAvoidedTitlePuff: 'Puffs Avoided',
+        statAvoidedSubPuff: (units) => `${units} PuffBars / pods avoided`,
+        statCravingsTitle: 'Cravings Resisted',
+        statCravingsSub: 'Moments conquered',
+        btnQuickCraving: '+1 Resisted',
+        healthSectionTitle: 'Body Recovery Timeline',
+        healthSectionSub: 'Watch how your body heals hour by hour',
+        badgesSectionTitle: 'Milestones & Badges',
+        badgesSectionSub: 'Unlock achievements along your journey',
+        footerText: 'Stop Rygning — Stored locally on your device. Free & private.',
+        sosTitle: 'Craving SOS',
+        sosIntro: 'A craving typically lasts only 3–5 minutes. Follow the 4-7-8 breathing visualizer below until the wave passes.',
+        breathReady: 'Ready',
+        breathInhale: 'Inhale',
+        breathHold: 'Hold',
+        breathExhale: 'Exhale',
+        btnStartBreath: 'Start Breathing Exercise',
+        btnStopBreath: 'Stop Exercise',
+        sosTipBadge: 'Quick Tip',
+        btnNextTip: 'Next tip →',
+        btnBeatCraving: 'I Beat the Craving!',
+        toastCravingBeaten: 'Awesome job! +1 craving resisted 🎉',
+        toastSettingsSaved: 'Your settings have been saved!',
+        toastLangChanged: 'Language switched to English 🇬🇧',
+        setTitle: 'Settings',
+        setLblType: 'Product',
+        setTypeCig: 'Cigarettes',
+        setTypePuff: 'PuffBars / E-Cig',
+        setLblDate: 'Quit date & time',
+        setLblCurrency: 'Currency',
+        setLblCigsDay: 'Cigarettes / day',
+        setLblPackPrice: 'Price per pack',
+        setLblCigsPack: 'Cigarettes per pack',
+        setLblPuffsWeek: 'PuffBars / week',
+        setLblPuffPrice: 'Price per PuffBar',
+        setLblPuffsUnit: 'Puffs per device',
+        setSaveBtn: 'Save changes',
+        setResetBtn: 'Reset all data',
+        setResetConfirmBtn: 'Click again to confirm reset',
+        milestones: [
+          {
+            id: 'm20m',
+            seconds: 20 * 60,
+            timeLabel: '20 mins',
+            title: 'Pulse & blood pressure normalize',
+            desc: 'Your heart rate and blood pressure begin dropping back to normal levels.'
+          },
+          {
+            id: 'm12h',
+            seconds: 12 * 3600,
+            timeLabel: '12 hours',
+            title: 'Oxygen levels restore',
+            desc: 'Carbon monoxide clears out and blood oxygen returns to healthy levels.'
+          },
+          {
+            id: 'm48h',
+            seconds: 48 * 3600,
+            timeLabel: '48 hours',
+            title: 'Nicotine cleared from body',
+            desc: 'Damaged nerve endings regrow; taste and smell sharply improve.'
+          },
+          {
+            id: 'm1w',
+            seconds: 7 * 86400,
+            timeLabel: '1 week',
+            title: 'Easier breathing',
+            desc: 'Bronchial tubes relax, making breathing and light exercise noticeably easier.'
+          },
+          {
+            id: 'm1m',
+            seconds: 30 * 86400,
+            timeLabel: '1 month',
+            title: 'Lung cilia recover',
+            desc: 'Cilia in your lungs regain function, reducing coughing and congestion.'
+          },
+          {
+            id: 'm3m',
+            seconds: 90 * 86400,
+            timeLabel: '3 months',
+            title: 'Circulation significantly improved',
+            desc: 'Blood flow throughout your body improves substantially.'
+          },
+          {
+            id: 'm1y',
+            seconds: 365 * 86400,
+            timeLabel: '1 year',
+            title: 'Heart disease risk cut in half',
+            desc: 'Your excess risk of coronary heart disease is now half that of a smoker.'
+          }
+        ],
+        badges: [
+          { id: 'b24h', icon: '🌱', title: 'First 24 Hours', desc: '1 full day nicotine-free' },
+          { id: 'b3d', icon: '🔥', title: '72-Hour Wall', desc: '3 days free — peak withdrawal passed' },
+          { id: 'b1w', icon: '🛡️', title: '1 Week Strong', desc: '7 consecutive days free' },
+          { id: 'b2w', icon: '🌿', title: '2 Weeks Freedom', desc: '14 days of clean air' },
+          { id: 'b1m', icon: '🏆', title: '1 Month Champion', desc: '30 days smoke/vape free' },
+          { id: 'b100', icon: '💯', title: '100 Avoided', desc: '100 cigarettes or puffs skipped' },
+          { id: 'bcrave1', icon: '🧠', title: 'Willpower', desc: 'Resisted your first craving' },
+          { id: 'bcrave5', icon: '💎', title: 'Unbreakable', desc: 'Resisted 5 or more cravings' }
+        ],
+        tipsCigarettes: [
+          'Drink a tall glass of ice-cold water slowly to curb the urge and occupy your hands.',
+          'Take a brisk 5-minute walk outside — fresh air resets your brain’s reward pathways.',
+          'Chew sugar-free mint gum or suck on a strong lozenge to give your mouth a fresh sensation.',
+          'Remember: a craving is just a wave that peaks within 2 minutes and then fades away.',
+          'Brush your teeth! The clean minty feeling instantly reduces the desire to smoke.'
+        ],
+        tipsPuffbars: [
+          'Sip cold water through a straw — it satisfies the hand-to-mouth habit without vapor or nicotine.',
+          'Hold a warm mug of tea or squeeze a stress ball to keep your hands busy.',
+          'Pop a strong mint or fruity sugar-free gum to replace the flavor trigger of a PuffBar.',
+          'PuffBars deliver rapid nicotine spikes — once past 72 hours, physical cravings drop dramatically.',
+          'Take 10 slow deep breaths or do a 2-minute stretch for a natural dopamine boost.'
+        ]
+      }
+    };
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedLang = localStorage.getItem(STORAGE_LANG_KEY);
+        const savedProfileRaw = localStorage.getItem(STORAGE_DATA_KEY);
+
+        if (savedProfileRaw) {
+          userProfile = JSON.parse(savedProfileRaw);
+        }
+
+        if (!savedLang) {
+          // First time on this device -> Show Language Selection Modal
+          currentLang = 'da';
+          applyTranslations();
+          document.getElementById('language-modal').classList.remove('hidden');
+        } else {
+          currentLang = savedLang === 'en' ? 'en' : 'da';
+          applyTranslations();
+          routeInitialView();
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+        currentLang = 'da';
+        applyTranslations();
+        document.getElementById('language-modal').classList.remove('hidden');
+      }
+    });
+
+    function chooseInitialLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(STORAGE_LANG_KEY, lang);
+      document.getElementById('language-modal').classList.add('hidden');
+      applyTranslations();
+      routeInitialView();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'da' ? 'en' : 'da';
+      localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+      applyTranslations();
+      if (userProfile) {
+        updateDashboard();
+      }
+      showToast(i18n[currentLang].toastLangChanged);
+    }
+
+    function routeInitialView() {
+      if (userProfile && userProfile.quitDate) {
+        showDashboardView();
+      } else {
+        showOnboardingView();
+      }
+    }
+
+    // =========================================================================
+    // TRANSLATION ENGINE
+    // =========================================================================
+    function applyTranslations() {
+      const t = i18n[currentLang];
+      document.documentElement.lang = currentLang;
+
+      // Top Navbar
+      setText('nav-subtitle', t.navSubtitle);
+      setText('nav-lang-label', t.langLabel);
+      setText('nav-lang-flag', t.langFlag);
+      setText('nav-settings-text', t.settingsText);
+
+      // Onboarding Step 1
+      setText('onb-title-1', t.onbTitle1);
+      setText('onb-desc-1', t.onbDesc1);
+      setText('type-cig-title', t.typeCigTitle);
+      setText('type-cig-desc', t.typeCigDesc);
+      setText('type-puff-title', t.typePuffTitle);
+      setText('type-puff-desc', t.typePuffDesc);
+      setText('onb-next-text', t.onbNextText);
+
+      // Onboarding Step 2
+      setText('onb-title-2', t.onbTitle2);
+      setText('onb-desc-2', t.onbDesc2);
+      setText('lbl-quit-date', t.lblQuitDate);
+      setText('btn-now-onb', t.btnNow);
+      setText('lbl-currency', t.lblCurrency);
+      setText('lbl-cigs-per-day', t.lblCigsPerDay);
+      setText('lbl-pack-price', t.lblPackPrice);
+      setText('lbl-cigs-per-pack', t.lblCigsPerPack);
+      setText('lbl-puffs-per-week', t.lblPuffsPerWeek);
+      setText('lbl-puff-price', t.lblPuffPrice);
+      setText('lbl-puffs-per-unit', t.lblPuffsPerUnit);
+      setText('onb-back-btn', t.onbBackBtn);
+      setText('onb-start-btn', t.onbStartBtn);
+
+      // Dashboard Static Labels
+      setText('btn-sos-label', t.btnSosLabel);
+      setText('timer-live-word', t.timerLive);
+      setText('lbl-days', t.days);
+      setText('lbl-hours', t.hours);
+      setText('lbl-minutes', t.minutes);
+      setText('lbl-seconds', t.seconds);
+      setText('stat-money-title', t.statMoneyTitle);
+      setText('stat-cravings-title', t.statCravingsTitle);
+      setText('stat-cravings-sub', t.statCravingsSub);
+      setText('btn-quick-craving', t.btnQuickCraving);
+      setText('health-section-title', t.healthSectionTitle);
+      setText('health-section-sub', t.healthSectionSub);
+      setText('badges-section-title', t.badgesSectionTitle);
+      setText('badges-section-sub', t.badgesSectionSub);
+      setText('footer-text', t.footerText);
+
+      // SOS Modal
+      setText('sos-title', t.sosTitle);
+      setText('sos-intro', t.sosIntro);
+      setText('sos-tip-badge', t.sosTipBadge);
+      setText('btn-next-tip', t.btnNextTip);
+      setText('btn-beat-craving-text', t.btnBeatCraving);
+      if (!breathingActive) {
+        setText('breath-phase-text', t.breathReady);
+        setText('btn-toggle-breathing', t.btnStartBreath);
+      } else {
+        setText('btn-toggle-breathing', t.btnStopBreath);
+      }
+      renderCurrentSosTip();
+
+      // Settings Modal
+      setText('set-title', t.setTitle);
+      setText('set-lbl-type', t.setLblType);
+      setText('set-type-cigarettes', t.setTypeCig);
+      setText('set-type-puffbars', t.setTypePuff);
+      setText('set-lbl-date', t.setLblDate);
+      setText('btn-now-set', t.btnNow);
+      setText('set-lbl-currency', t.setLblCurrency);
+      setText('set-lbl-cigs-day', t.setLblCigsDay);
+      setText('set-lbl-pack-price', t.setLblPackPrice);
+      setText('set-lbl-cigs-pack', t.setLblCigsPack);
+      setText('set-lbl-puffs-week', t.setLblPuffsWeek);
+      setText('set-lbl-puff-price', t.setLblPuffPrice);
+      setText('set-lbl-puffs-unit', t.setLblPuffsUnit);
+      setText('set-save-btn', t.setSaveBtn);
+      setText('set-reset-btn', resetConfirmPending ? t.setResetConfirmBtn : t.setResetBtn);
+    }
+
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    // =========================================================================
+    // ONBOARDING FLOW
+    // =========================================================================
+    function showOnboardingView() {
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('nav-settings-btn').classList.add('hidden');
+      document.getElementById('nav-settings-btn').classList.remove('inline-flex');
+      document.getElementById('onboarding-view').classList.remove('hidden');
+
+      selectQuitType('cigarettes');
+      setNowInput('onb-quit-date');
+
+      // Default currency based on language
+      const currencySelect = document.getElementById('onb-currency');
+      currencySelect.value = currentLang === 'da' ? 'DKK' : 'USD';
+    }
+
+    function selectQuitType(type) {
+      selectedOnboardingType = type;
+      const cigCard = document.getElementById('card-type-cigarettes');
+      const puffCard = document.getElementById('card-type-puffbars');
+      const checkCig = document.getElementById('check-cigarettes');
+      const checkPuff = document.getElementById('check-puffbars');
+
+      if (type === 'cigarettes') {
+        cigCard.classList.add('border-emerald-500', 'bg-emerald-50/50', 'ring-2', 'ring-emerald-500/20');
+        cigCard.classList.remove('border-slate-200');
+        puffCard.classList.remove('border-emerald-500', 'bg-emerald-50/50', 'ring-2', 'ring-emerald-500/20');
+        puffCard.classList.add('border-slate-200');
+
+        checkCig.classList.remove('hidden');
+        checkCig.classList.add('flex');
+        checkPuff.classList.add('hidden');
+        checkPuff.classList.remove('flex');
+      } else {
+        puffCard.classList.add('border-emerald-500', 'bg-emerald-50/50', 'ring-2', 'ring-emerald-500/20');
+        puffCard.classList.remove('border-slate-200');
+        cigCard.classList.remove('border-emerald-500', 'bg-emerald-50/50', 'ring-2', 'ring-emerald-500/20');
+        cigCard.classList.add('border-slate-200');
+
+        checkPuff.classList.remove('hidden');
+        checkPuff.classList.add('flex');
+        checkCig.classList.add('hidden');
+        checkCig.classList.remove('flex');
+      }
+    }
+
+    function goToStep2() {
+      const t = i18n[currentLang];
+      document.getElementById('onboarding-step-1').classList.add('hidden');
+      document.getElementById('onboarding-step-2').classList.remove('hidden');
+      setText('onb-step-badge', t.stepBadge2);
+      document.getElementById('step-dot-2').classList.replace('bg-slate-200', 'bg-emerald-600');
+
+      // Show relevant fields
+      if (selectedOnboardingType === 'cigarettes') {
+        document.getElementById('onb-cig-fields').classList.remove('hidden');
+        document.getElementById('onb-puff-fields').classList.add('hidden');
+      } else {
+        document.getElementById('onb-cig-fields').classList.add('hidden');
+        document.getElementById('onb-puff-fields').classList.remove('hidden');
+      }
+    }
+
+    function goToStep1() {
+      const t = i18n[currentLang];
+      document.getElementById('onboarding-step-2').classList.add('hidden');
+      document.getElementById('onboarding-step-1').classList.remove('hidden');
+      setText('onb-step-badge', t.stepBadge1);
+      document.getElementById('step-dot-2').classList.replace('bg-emerald-600', 'bg-slate-200');
+    }
+
+    function handleOnboardingSubmit(e) {
+      e.preventDefault();
+      const quitDateVal = document.getElementById('onb-quit-date').value;
+      const currency = document.getElementById('onb-currency').value;
+
+      userProfile = {
+        type: selectedOnboardingType,
+        quitDate: new Date(quitDateVal).toISOString(),
+        currency: currency,
+        cigsPerDay: Math.max(1, parseFloat(document.getElementById('onb-cigs-per-day').value) || 15),
+        packPrice: Math.max(0.1, parseFloat(document.getElementById('onb-pack-price').value) || 60),
+        cigsPerPack: Math.max(1, parseFloat(document.getElementById('onb-cigs-per-pack').value) || 20),
+        puffsPerWeek: Math.max(0.1, parseFloat(document.getElementById('onb-puffs-per-week').value) || 3),
+        puffPrice: Math.max(0.1, parseFloat(document.getElementById('onb-puff-price').value) || 75),
+        puffsPerUnit: Math.max(1, parseFloat(document.getElementById('onb-puffs-per-unit').value) || 600),
+        cravingsResisted: 0
+      };
+
+      saveProfile();
+      showDashboardView();
+    }
+
+    function saveProfile() {
+      localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(userProfile));
+    }
+
+    // =========================================================================
+    // DASHBOARD LOGIC & REAL-TIME UPDATES
+    // =========================================================================
+    function showDashboardView() {
+      document.getElementById('onboarding-view').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+
+      const settingsBtn = document.getElementById('nav-settings-btn');
+      settingsBtn.classList.remove('hidden');
+      settingsBtn.classList.add('inline-flex');
+
+      updateDashboard();
+      if (dashboardInterval) clearInterval(dashboardInterval);
+      dashboardInterval = setInterval(updateDashboard, 1000);
+    }
+
+    function updateDashboard() {
+      if (!userProfile) return;
+      const t = i18n[currentLang];
+      const now = new Date();
+      const quitDate = new Date(userProfile.quitDate);
+      const diffMs = now.getTime() - quitDate.getTime();
+      const isFuture = diffMs < 0;
+      const absSeconds = Math.floor(Math.abs(diffMs) / 1000);
+      const elapsedSeconds = Math.max(0, diffMs / 1000);
+
+      // Header Badge & Icon
+      const modeIconEl = document.getElementById('dash-mode-icon');
+      if (userProfile.type === 'cigarettes') {
+        setText('dash-mode-badge', t.modeBadgeCig);
+        modeIconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 12H2v4h16"/><path d="M22 12v4"/><path d="M7 12v4"/><path d="M18 8c0-2.5-2-2.5-2-5"/><path d="M22 8c0-2.5-2-2.5-2-5"/></svg>`;
+      } else {
+        setText('dash-mode-badge', t.modeBadgePuff);
+        modeIconEl.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="16" rx="2"/><path d="M10 6V3h4v3"/><path d="M12 11v4"/><circle cx="12" cy="18" r="1"/></svg>`;
+      }
+
+      const formattedDate = quitDate.toLocaleDateString(currentLang === 'da' ? 'da-DK' : 'en-US', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      setText('dash-since-text', `${t.sincePrefix} ${formattedDate}`);
+      setText('dash-greeting', isFuture ? t.greetingFuture : t.greetingDefault);
+      setText('timer-heading', isFuture ? t.timerHeadingFuture : t.timerHeading);
+
+      // Breakdown Days, Hours, Minutes, Seconds
+      const days = Math.floor(absSeconds / 86400);
+      const hours = Math.floor((absSeconds % 86400) / 3600);
+      const minutes = Math.floor((absSeconds % 3600) / 60);
+      const seconds = absSeconds % 60;
+
+      setText('time-days', days.toString());
+      setText('time-hours', String(hours).padStart(2, '0'));
+      setText('time-minutes', String(minutes).padStart(2, '0'));
+      setText('time-seconds', String(seconds).padStart(2, '0'));
+
+      // Financial & Consumption Calculations
+      let moneySaved = 0;
+      let monthlyRate = 0;
+      let avoidedCount = 0;
+
+      if (userProfile.type === 'cigarettes') {
+        const cigsPerSec = userProfile.cigsPerDay / 86400;
+        const costPerCig = userProfile.packPrice / userProfile.cigsPerPack;
+        avoidedCount = elapsedSeconds * cigsPerSec;
+        moneySaved = avoidedCount * costPerCig;
+        monthlyRate = userProfile.cigsPerDay * 30.4375 * costPerCig;
+
+        const packsAvoided = avoidedCount / userProfile.cigsPerPack;
+        setText('stat-avoided-title', t.statAvoidedTitleCig);
+        setText('stat-avoided-value', Math.floor(avoidedCount).toLocaleString(currentLang === 'da' ? 'da-DK' : 'en-US'));
+        setText('stat-avoided-sub', t.statAvoidedSubCig(packsAvoided.toFixed(1)));
+      } else {
+        const unitsPerSec = userProfile.puffsPerWeek / (7 * 86400);
+        const unitsAvoided = elapsedSeconds * unitsPerSec;
+        avoidedCount = unitsAvoided * userProfile.puffsPerUnit;
+        moneySaved = unitsAvoided * userProfile.puffPrice;
+        monthlyRate = (userProfile.puffsPerWeek / 7) * 30.4375 * userProfile.puffPrice;
+
+        setText('stat-avoided-title', t.statAvoidedTitlePuff);
+        setText('stat-avoided-value', Math.floor(avoidedCount).toLocaleString(currentLang === 'da' ? 'da-DK' : 'en-US'));
+        setText('stat-avoided-sub', t.statAvoidedSubPuff(unitsAvoided.toFixed(1)));
+      }
+
+      setText('stat-money-value', formatCurrency(moneySaved, userProfile.currency));
+      setText('stat-money-sub', t.statMoneySubMonthly(formatCurrency(monthlyRate, userProfile.currency)));
+      setText('stat-cravings-value', (userProfile.cravingsResisted || 0).toString());
+
+      // Render Health Recovery Timeline & Next Milestone Preview
+      renderHealthTimeline(elapsedSeconds);
+
+      // Render Achievements
+      renderAchievements(elapsedSeconds, Math.floor(avoidedCount), userProfile.cravingsResisted || 0);
+    }
+
+    function renderHealthTimeline(elapsedSeconds) {
+      const t = i18n[currentLang];
+      const listEl = document.getElementById('health-milestones-list');
+      let nextMilestone = null;
+      let nextPct = 100;
+
+      const html = t.milestones.map((m) => {
+        const pct = Math.min(100, Math.max(0, (elapsedSeconds / m.seconds) * 100));
+        const completed = pct >= 100;
+
+        if (!completed && !nextMilestone) {
+          nextMilestone = m;
+          nextPct = pct;
+        }
+
+        return `
+          <div class="p-3.5 rounded-2xl border ${completed ? 'bg-emerald-50/60 border-emerald-200/80' : 'bg-slate-50/70 border-slate-200/70'} transition">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg text-xs font-bold ${completed ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                  ${m.timeLabel}
+                </span>
+                <h4 class="text-sm font-bold text-slate-900">${m.title}</h4>
+              </div>
+              <span class="text-xs font-extrabold tabular-nums ${completed ? 'text-emerald-700' : 'text-slate-500'}">
+                ${completed ? '✓ 100%' : `${Math.floor(pct)}%`}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mb-2.5 leading-relaxed">${m.desc}</p>
+            <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+              <div
+                class="h-full rounded-full transition-all duration-700 ${completed ? 'bg-emerald-500' : 'bg-teal-500'}"
+                style="width: ${pct.toFixed(1)}%"
+              ></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.innerHTML = html;
+
+      if (nextMilestone) {
+        setText('next-milestone-label', `${t.nextMilestonePrefix} ${nextMilestone.title} (${nextMilestone.timeLabel})`);
+        setText('next-milestone-pct', `${Math.floor(nextPct)}%`);
+      } else {
+        setText('next-milestone-label', t.allMilestonesDone);
+        setText('next-milestone-pct', '100%');
+      }
+    }
+
+    function renderAchievements(elapsedSeconds, avoidedCount, cravingsResisted) {
+      const t = i18n[currentLang];
+      const gridEl = document.getElementById('badges-grid');
+
+      const unlockMap = {
+        b24h: elapsedSeconds >= 86400,
+        b3d: elapsedSeconds >= 3 * 86400,
+        b1w: elapsedSeconds >= 7 * 86400,
+        b2w: elapsedSeconds >= 14 * 86400,
+        b1m: elapsedSeconds >= 30 * 86400,
+        b100: avoidedCount >= 100,
+        bcrave1: cravingsResisted >= 1,
+        bcrave5: cravingsResisted >= 5
+      };
+
+      let unlockedCount = 0;
+
+      const html = t.badges.map((b) => {
+        const unlocked = !!unlockMap[b.id];
+        if (unlocked) unlockedCount++;
+
+        return `
+          <div class="p-3.5 rounded-2xl border text-center flex flex-col items-center justify-center transition ${
+            unlocked
+              ? 'bg-gradient-to-b from-emerald-50/90 to-white border-emerald-300/80 shadow-sm'
+              : 'bg-slate-50/60 border-slate-200/60 opacity-55 grayscale'
+          }">
+            <div class="text-2xl sm:text-3xl mb-1.5 ${unlocked ? 'animate-float' : ''}">${b.icon}</div>
+            <div class="text-xs font-bold text-slate-900 leading-snug">${b.title}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">${b.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      gridEl.innerHTML = html;
+      setText('badges-count-pill', `${unlockedCount} / ${t.badges.length}`);
+    }
+
+    function incrementCravings() {
+      if (!userProfile) return;
+      userProfile.cravingsResisted = (userProfile.cravingsResisted || 0) + 1;
+      saveProfile();
+      updateDashboard();
+      showToast(i18n[currentLang].toastCravingBeaten);
+    }
+
+    // =========================================================================
+    // CRAVING SOS MODAL & 4-7-8 GUIDED BREATHING
+    // =========================================================================
+    function openSosModal() {
+      currentTipIndex = 0;
+      renderCurrentSosTip();
+      stopBreathingExercise();
+      document.getElementById('sos-modal').classList.remove('hidden');
+    }
+
+    function closeSosModal() {
+      stopBreathingExercise();
+      document.getElementById('sos-modal').classList.add('hidden');
+    }
+
+    function renderCurrentSosTip() {
+      const t = i18n[currentLang];
+      const tipsList = userProfile && userProfile.type === 'puffbars' ? t.tipsPuffbars : t.tipsCigarettes;
+      const tip = tipsList[currentTipIndex % tipsList.length];
+      setText('sos-tip-text', tip);
+    }
+
+    function cycleSosTip() {
+      currentTipIndex++;
+      renderCurrentSosTip();
+    }
+
+    function beatCravingAndClose() {
+      incrementCravings();
+      closeSosModal();
+    }
+
+    function toggleBreathingExercise() {
+      if (breathingActive) {
+        stopBreathingExercise();
+      } else {
+        startBreathingExercise();
+      }
+    }
+
+    function startBreathingExercise() {
+      breathingActive = true;
+      const t = i18n[currentLang];
+      setText('btn-toggle-breathing', t.btnStopBreath);
+
+      const circle = document.getElementById('breath-circle');
+      const phaseText = document.getElementById('breath-phase-text');
+      const timerNum = document.getElementById('breath-timer-num');
+
+      // 4-7-8 Cycle: 4s Inhale, 7s Hold, 8s Exhale (19 seconds total)
+      let cycleSec = 0;
+
+      function tickBreath() {
+        const langDict = i18n[currentLang];
+        if (cycleSec < 4) {
+          // Inhale (4s)
+          const rem = 4 - cycleSec;
+          phaseText.textContent = langDict.breathInhale;
+          timerNum.textContent = `${rem}s`;
+          circle.style.transform = 'scale(1.42)';
+          circle.style.backgroundColor = 'rgba(16, 185, 129, 0.92)';
+        } else if (cycleSec < 11) {
+          // Hold (7s)
+          const rem = 11 - cycleSec;
+          phaseText.textContent = langDict.breathHold;
+          timerNum.textContent = `${rem}s`;
+          circle.style.transform = 'scale(1.42)';
+          circle.style.backgroundColor = 'rgba(13, 148, 136, 0.95)';
+        } else {
+          // Exhale (8s)
+          const rem = 19 - cycleSec;
+          phaseText.textContent = langDict.breathExhale;
+          timerNum.textContent = `${rem}s`;
+          circle.style.transform = 'scale(0.95)';
+          circle.style.backgroundColor = 'rgba(5, 150, 105, 0.85)';
+        }
+
+        cycleSec = (cycleSec + 1) % 19;
+      }
+
+      tickBreath();
+      breathingTimerId = setInterval(tickBreath, 1000);
+    }
+
+    function stopBreathingExercise() {
+      breathingActive = false;
+      if (breathingTimerId) {
+        clearInterval(breathingTimerId);
+        breathingTimerId = null;
+      }
+      const t = i18n[currentLang];
+      const circle = document.getElementById('breath-circle');
+      if (circle) {
+        circle.style.transform = 'scale(1)';
+        circle.style.backgroundColor = '';
+      }
+      setText('breath-phase-text', t.breathReady);
+      setText('breath-timer-num', '4-7-8');
+      setText('btn-toggle-breathing', t.btnStartBreath);
+    }
+
+    // =========================================================================
+    // SETTINGS & PROFILE EDITING
+    // =========================================================================
+    function openSettingsModal() {
+      if (!userProfile) return;
+      resetConfirmPending = false;
+      setText('set-reset-btn', i18n[currentLang].setResetBtn);
+
+      setSettingsQuitType(userProfile.type);
+      document.getElementById('set-quit-date').value = toLocalDateTimeString(new Date(userProfile.quitDate));
+      document.getElementById('set-currency').value = userProfile.currency || 'DKK';
+
+      document.getElementById('set-cigs-per-day').value = userProfile.cigsPerDay || 15;
+      document.getElementById('set-pack-price').value = userProfile.packPrice || 60;
+      document.getElementById('set-cigs-per-pack').value = userProfile.cigsPerPack || 20;
+
+      document.getElementById('set-puffs-per-week').value = userProfile.puffsPerWeek || 3;
+      document.getElementById('set-puff-price').value = userProfile.puffPrice || 75;
+      document.getElementById('set-puffs-per-unit').value = userProfile.puffsPerUnit || 600;
+
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function setSettingsQuitType(type) {
+      settingsSelectedType = type;
+      const cigBtn = document.getElementById('set-type-cigarettes');
+      const puffBtn = document.getElementById('set-type-puffbars');
+
+      if (type === 'cigarettes') {
+        cigBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold transition';
+        puffBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-bold transition';
+        document.getElementById('set-cig-fields').classList.remove('hidden');
+        document.getElementById('set-puff-fields').classList.add('hidden');
+      } else {
+        puffBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold transition';
+        cigBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 text-xs sm:text-sm font-bold transition';
+        document.getElementById('set-cig-fields').classList.add('hidden');
+        document.getElementById('set-puff-fields').classList.remove('hidden');
+      }
+    }
+
+    function handleSettingsSave(e) {
+      e.preventDefault();
+      const quitDateVal = document.getElementById('set-quit-date').value;
+
+      userProfile = {
+        ...userProfile,
+        type: settingsSelectedType,
+        quitDate: new Date(quitDateVal).toISOString(),
+        currency: document.getElementById('set-currency').value,
+        cigsPerDay: Math.max(1, parseFloat(document.getElementById('set-cigs-per-day').value) || 15),
+        packPrice: Math.max(0.1, parseFloat(document.getElementById('set-pack-price').value) || 60),
+        cigsPerPack: Math.max(1, parseFloat(document.getElementById('set-cigs-per-pack').value) || 20),
+        puffsPerWeek: Math.max(0.1, parseFloat(document.getElementById('set-puffs-per-week').value) || 3),
+        puffPrice: Math.max(0.1, parseFloat(document.getElementById('set-puff-price').value) || 75),
+        puffsPerUnit: Math.max(1, parseFloat(document.getElementById('set-puffs-per-unit').value) || 600),
+      };
+
+      saveProfile();
+      updateDashboard();
+      closeSettingsModal();
+      showToast(i18n[currentLang].toastSettingsSaved);
+    }
+
+    function handleResetClick() {
+      const t = i18n[currentLang];
+      const resetBtn = document.getElementById('set-reset-btn');
+
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        resetBtn.textContent = t.setResetConfirmBtn;
+        resetBtn.classList.replace('bg-rose-50', 'bg-rose-600');
+        resetBtn.classList.replace('text-rose-700', 'text-white');
+
+        clearTimeout(resetTimeout);
+        resetTimeout = setTimeout(() => {
+          resetConfirmPending = false;
+          resetBtn.textContent = t.setResetBtn;
+          resetBtn.classList.replace('bg-rose-600', 'bg-rose-50');
+          resetBtn.classList.replace('text-white', 'text-rose-700');
+        }, 4000);
+      } else {
+        // Confirmed reset
+        localStorage.removeItem(STORAGE_DATA_KEY);
+        userProfile = null;
+        if (dashboardInterval) clearInterval(dashboardInterval);
+        closeSettingsModal();
+        goToStep1();
+        showOnboardingView();
+      }
+    }
+
+    // =========================================================================
+    // HELPERS (Date Formatting, Currency, Toast Notifications)
+    // =========================================================================
+    function setNowInput(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = toLocalDateTimeString(new Date());
+      }
+    }
+
+    function toLocalDateTimeString(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatCurrency(amount, currency) {
+      const locale = currentLang === 'da' ? 'da-DK' : 'en-US';
+      try {
+        return new Intl.NumberFormat(locale, {
+          style: 'currency',
+          currency: currency || 'DKK',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(amount);
+      } catch (e) {
+        return `${amount.toFixed(2)} ${currency}`;
+      }
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-2xl bg-slate-900/95 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0';
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
