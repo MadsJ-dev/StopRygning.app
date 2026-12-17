@@ -281,11 +281,14 @@
 
     /* Hero Timer Card */
     .hero-card {
-      background: linear-gradient(155deg, #FFFFFF 0%, #EEF6F2 100%);
-      border: 1px solid var(--primary-border);
+      background:
+        radial-gradient(circle at 92% 8%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 48%),
+        linear-gradient(135deg, #13483C 0%, #1B6251 55%, #1F6E5C 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: var(--radius-xl);
       padding: 18px 14px;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 12px 28px rgba(19, 72, 60, 0.24), 0 2px 6px rgba(22, 34, 27, 0.08);
+      color: #FFFFFF;
       min-width: 0;
     }
 
@@ -312,6 +315,14 @@
       white-space: nowrap;
     }
 
+    .hero-card .status-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
     .pulse-dot {
       width: 7px;
       height: 7px;
@@ -321,16 +332,27 @@
       flex-shrink: 0;
     }
 
+    .hero-card .pulse-dot {
+      background: #9AF0D1;
+      animation: dotPulseLight 2.2s infinite;
+    }
+
     @keyframes dotPulse {
       0% { box-shadow: 0 0 0 0 rgba(31, 110, 92, 0.5); }
       70% { box-shadow: 0 0 0 6px rgba(31, 110, 92, 0); }
       100% { box-shadow: 0 0 0 0 rgba(31, 110, 92, 0); }
     }
 
+    @keyframes dotPulseLight {
+      0% { box-shadow: 0 0 0 0 rgba(154, 240, 209, 0.65); }
+      70% { box-shadow: 0 0 0 6px rgba(154, 240, 209, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(154, 240, 209, 0); }
+    }
+
     .quit-date-label {
       font-size: 12px;
       font-weight: 600;
-      color: var(--text-muted);
+      color: rgba(255, 255, 255, 0.86);
     }
 
     .timer-grid {
@@ -341,20 +363,22 @@
     }
 
     .timer-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: var(--radius-md);
       padding: 12px 2px;
       text-align: center;
       min-width: 0;
-      box-shadow: var(--shadow-xs);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
     .timer-num {
       font-size: clamp(1.3rem, 6.4vw, 2.5rem);
       font-weight: 800;
       line-height: 1.05;
-      color: var(--text);
+      color: #FFFFFF;
       letter-spacing: -0.02em;
     }
 
@@ -363,7 +387,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--text-muted);
+      color: rgba(255, 255, 255, 0.84);
       margin-top: 5px;
       white-space: nowrap;
       overflow: hidden;
@@ -373,7 +397,7 @@
     .sos-cta {
       width: 100%;
       min-height: 48px;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: var(--radius-md);
       background: var(--sos);
       color: #FFFFFF;
@@ -385,7 +409,7 @@
       cursor: pointer;
       font-size: 15px;
       font-weight: 700;
-      box-shadow: 0 6px 16px rgba(200, 100, 70, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
     .sos-cta:hover {
       background: var(--sos-hover);
@@ -393,7 +417,7 @@
     .sos-cta-sub {
       text-align: center;
       font-size: 12px;
-      color: var(--text-muted);
+      color: rgba(255, 255, 255, 0.82);
       margin: 8px 0 0;
     }
 
@@ -834,6 +858,48 @@
       color: var(--text);
       line-height: 1.5;
       margin-top: 12px;
+    }
+
+    /* Alternatives Green Hero Banner */
+    .alt-hero-card {
+      background:
+        radial-gradient(circle at 92% 8%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 48%),
+        linear-gradient(135deg, #13483C 0%, #1B6251 55%, #1F6E5C 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 28px rgba(19, 72, 60, 0.24), 0 2px 6px rgba(22, 34, 27, 0.08);
+      color: #FFFFFF;
+    }
+
+    .alt-hero-card .status-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .alt-hero-title {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .alt-hero-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.52;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .alt-hero-card .nrt-note {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
 
     /* Mobile-Refined Comparison Table */
@@ -1808,10 +1874,10 @@
     <section id="view-alternatives" class="view-stack hidden">
 
       <!-- Hero Intro + Plain-Language NRT Explainer -->
-      <div class="card" style="background:linear-gradient(155deg,#FFFFFF 0%,#EEF6F2 100%);border-color:var(--primary-border);">
+      <div class="card alt-hero-card">
         <span class="status-pill" style="margin-bottom:10px;" id="alt-hero-badge">Dansk Guide • 2026</span>
-        <h1 style="margin:0 0 8px;font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-0.02em;" id="alt-hero-title">Alternativer uden tobak og røg</h1>
-        <p style="margin:0;font-size:14px;color:var(--text-muted);line-height:1.52;" id="alt-hero-desc"></p>
+        <h1 class="alt-hero-title" id="alt-hero-title">Alternativer uden tobak og røg</h1>
+        <p class="alt-hero-desc" id="alt-hero-desc"></p>
         <div class="nrt-note" id="alt-nrt-explainer"></div>
       </div>
 
